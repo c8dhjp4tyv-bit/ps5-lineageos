@@ -1,0 +1,45 @@
+[[platform]]
+name = "android-x86_64"
+machine_info = { cpu_family = "x86_64", cpu = "x86_64", system = "android", endian = "little" }
+host_machine = { cpu_family = "x86_64", cpu = "x86_64", system = "android", endian = "little" }
+
+[platform.c.supported_arguments.fails]
+args = ["/wd4189", "-Wno-maybe-uninitialized", "-flifetime-dse=1", "-Wno-nonnull-compare"]
+
+[platform.c]
+compiler_id = "clang"
+linker_id = "ld.lld"
+version = "20.0.0"
+standards = ["c99", "c11", "gnu99", "gnu11"]
+
+[platform.cpp.supported_arguments.fails]
+args = ["/wd4189", "-Wno-maybe-uninitialized", "-flifetime-dse=1", "-Wno-nonnull-compare"]
+
+[platform.cpp]
+compiler_id = "clang"
+linker_id = "ld.lld"
+version = "20.0.0"
+standards = ["c++11", "c++14", "c++17", "c++20", "gnu++17", "gnu++20"]
+
+[[platform]]
+name = "linux-x86_64"
+machine_info = { cpu_family = "x86_64", cpu = "x86_64", system = "linux", endian = "little" }
+host_machine = { cpu_family = "x86_64", cpu = "x86_64", system = "linux", endian = "little" }
+
+[platform.c.supported_arguments.fails]
+args = ["/wd4189", "-Wno-maybe-uninitialized", "-flifetime-dse=1", "-Wno-nonnull-compare"]
+
+[platform.c]
+compiler_id = "clang"
+linker_id = "ld.lld"
+version = "20.0.0"
+standards = ["c99", "c11", "gnu99", "gnu11"]
+
+[platform.cpp.supported_arguments.fails]
+args = ["/wd4189", "-Wno-maybe-uninitialized", "-flifetime-dse=1", "-Wno-nonnull-compare"]
+
+[platform.cpp]
+compiler_id = "clang"
+linker_id = "ld.lld"
+version = "20.0.0"
+standards = ["c++11", "c++14", "c++17", "c++20", "gnu++17", "gnu++20"]

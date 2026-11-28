@@ -1,0 +1,5 @@
+*.img
+*.bin
+adb_keys
+out/
+*.log

@@ -1,0 +1,8 @@
+# <src>             <mnt_point>  <type> <mnt_flags>      <fs_mgr_flags>
+# The PS5 stage0 attaches the images to these loop devices before Android's first stage init runs.
+/dev/block/loop0    /system      ext4   ro,barrier=1     wait,first_stage_mount
+/dev/block/loop1    /vendor      ext4   ro,barrier=1     wait,first_stage_mount
+/dev/block/loop2    /product     ext4   ro,barrier=1     wait,first_stage_mount
+/dev/block/loop3    /system_ext  ext4   ro,barrier=1     wait,first_stage_mount
+/dev/block/loop4    /metadata    ext4   noatime,nosuid,nodev,discard  wait,formattable,first_stage_mount
+/dev/block/sda3     /data        ext4   noatime,nosuid,nodev,barrier=1  wait

@@ -1,0 +1,33 @@
+--- a/src/amd/registers/Android.bp	2026-11-28 23:06:38.267279896 +0300
++++ b/src/amd/registers/Android.bp	2026-11-28 23:06:38.267348475 +0300
+@@ -138,6 +138,7 @@
+     main: "makeregheader.py",
+     srcs: [
+         "makeregheader.py",
++        "regdb.py",
+     ],
+     libs: [
+         "mako",
+--- a/src/util/format/Android.bp	2026-11-28 23:06:38.267912766 +0300
++++ b/src/util/format/Android.bp	2026-11-28 23:06:38.267964954 +0300
+@@ -115,3 +115,10 @@
+         ".",
+     ],
+ }
++
++filegroup {
++    name: "ps5radv_u_format_parse.py",
++    srcs: [
++        "u_format_parse.py",
++    ],
++}
+--- a/src/amd/common/Android.bp	2026-11-28 23:06:38.342323727 +0300
++++ b/src/amd/common/Android.bp	2026-11-28 23:06:38.342410510 +0300
+@@ -19,6 +19,7 @@
+     main: "gfx10_format_table.py",
+     srcs: [
+         ":registers_egdb.py",
++        ":ps5radv_u_format_parse.py",
+         "gfx10_format_table.py",
+     ],
+     libs: [

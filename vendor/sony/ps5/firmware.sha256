@@ -1,0 +1,9 @@
+2d23fb15af7972e33b4a4d4221b1c42ac7aa9d3415face9ff01786533354d7fc  ./vendor/firmware/amdgpu/viola_ce.bin
+b9456d19c99dac63412c30bbc6f0781a4d72d15388855aa1ce316ae1965669f6  ./vendor/firmware/amdgpu/viola_me.bin
+0dc2fb167f3e024825aeddc78fe049a45da344a681eb5c08d41cb82ce95e9c5a  ./vendor/firmware/amdgpu/viola_mec2.bin
+0dc2fb167f3e024825aeddc78fe049a45da344a681eb5c08d41cb82ce95e9c5a  ./vendor/firmware/amdgpu/viola_mec.bin
+ca766cd11fd1e661de6c0cdbb61796c0196fb07bf14e9bd4fbf2adfa0b1e3cae  ./vendor/firmware/amdgpu/viola_pfp.bin
+64b2fe1044b3d32c687044cfe7036505337785ce3313091b48f9a77859d591fd  ./vendor/firmware/amdgpu/viola_rlc.bin
+8964b999d577cc8462e9ca838d0257a9eafc03b8ca3c9c06af0fef31b2adf004  ./vendor/firmware/amdgpu/viola_sdma1.bin
+8964b999d577cc8462e9ca838d0257a9eafc03b8ca3c9c06af0fef31b2adf004  ./vendor/firmware/amdgpu/viola_sdma.bin
+e2bfa2816fec792b60f574c96a1971cbe14a2edc88fb74eccda3a58861baec1a  ./vendor/firmware/nxp/pcieuartiw620_combo_v1.bin
