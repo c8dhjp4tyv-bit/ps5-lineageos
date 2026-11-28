@@ -8,3 +8,7 @@ Google's project TOMLs are not published, so `hermetic/android/*` here describe 
 3. `tools/merge_bp.py out-radv <mesa3d copy> merged` adds only missing modules to the existing Android.bp files;
    clashing modules get a `ps5radv_` prefix. Existing blocks are never edited.
 4. Copy `merged/` and `hermetic/` into `external/mesa3d` and build `vulkan.radv`.
+
+`tools/cycle.sh <target>` runs the whole loop (generate, fixup patch, merge, sync to a build server, build).
+Status: `vulkan.radv` builds from source (Soong) and installs to `/vendor/lib64/hw/vulkan.radv.so`.
+Hardware testing on the PS5 is the next step.

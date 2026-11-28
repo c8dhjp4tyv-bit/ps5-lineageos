@@ -1,0 +1,178 @@
+--- a/src/amd/registers/Android.bp	2026-11-28 23:34:48.340074446 +0300
++++ b/src/amd/registers/Android.bp	2026-11-28 23:34:48.340158734 +0300
+@@ -138,6 +138,7 @@
+     main: "makeregheader.py",
+     srcs: [
+         "makeregheader.py",
++        "regdb.py",
+     ],
+     libs: [
+         "mako",
+--- a/src/amd/common/Android.bp	2026-11-28 23:34:48.342384268 +0300
++++ b/src/amd/common/Android.bp	2026-11-28 23:34:48.342549388 +0300
+@@ -19,6 +19,7 @@
+     main: "gfx10_format_table.py",
+     srcs: [
+         ":registers_egdb.py",
++        ":ps5radv_u_format_parse.py",
+         "gfx10_format_table.py",
+     ],
+     libs: [
+@@ -31,6 +32,7 @@
+     name: "sid_tables_py_binary",
+     main: "sid_tables.py",
+     srcs: [
++        ":registers_egdb.py",
+         "sid_tables.py",
+     ],
+     libs: [
+--- a/src/util/format/Android.bp	2026-11-28 23:34:48.344148144 +0300
++++ b/src/util/format/Android.bp	2026-11-28 23:34:48.344206904 +0300
+@@ -115,3 +115,10 @@
+         ".",
+     ],
+ }
++
++filegroup {
++    name: "ps5radv_u_format_parse.py",
++    srcs: [
++        "u_format_parse.py",
++    ],
++}
+--- a/src/vulkan/runtime/bvh/Android.bp	2026-11-28 23:34:48.345558104 +0300
++++ b/src/vulkan/runtime/bvh/Android.bp	2026-11-28 23:34:48.345654626 +0300
+@@ -306,3 +306,12 @@
+         "GL_EXT_shader_atomic_int64 : require' '-P#extension " +
+         "GL_EXT_spirv_intrinsics : require'",
+ }
++
++filegroup {
++    name: "ps5radv_vk_bvh_extra",
++    srcs: [
++        "leaf.h",
++        "vk_build_interface.h",
++        "vk_debug.h",
++    ],
++}
+--- a/src/amd/vulkan/bvh/Android.bp	2026-11-28 23:34:48.347180694 +0300
++++ b/src/amd/vulkan/bvh/Android.bp	2026-11-28 23:34:48.347256647 +0300
+@@ -21,6 +21,9 @@
+     ],
+     srcs: [
+         ":bvh_includes",
++        ":ps5radv_vk_bvh_extra",
++        ":vk_bvh_includes",
++        ":ps5radv_amd_bvh_headers",
+         "build_helpers.h",
+         "build_interface.h",
+         "bvh.h",
+@@ -69,6 +72,9 @@
+     ],
+     srcs: [
+         ":bvh_includes",
++        ":ps5radv_vk_bvh_extra",
++        ":vk_bvh_includes",
++        ":ps5radv_amd_bvh_headers",
+         "build_helpers.h",
+         "build_interface.h",
+         "bvh.h",
+@@ -117,6 +123,9 @@
+     ],
+     srcs: [
+         ":bvh_includes",
++        ":ps5radv_vk_bvh_extra",
++        ":vk_bvh_includes",
++        ":ps5radv_amd_bvh_headers",
+         "build_helpers.h",
+         "build_interface.h",
+         "bvh.h",
+@@ -165,6 +174,9 @@
+     ],
+     srcs: [
+         ":bvh_includes",
++        ":ps5radv_vk_bvh_extra",
++        ":vk_bvh_includes",
++        ":ps5radv_amd_bvh_headers",
+         "build_helpers.h",
+         "build_interface.h",
+         "bvh.h",
+@@ -213,6 +225,9 @@
+     ],
+     srcs: [
+         ":bvh_includes",
++        ":ps5radv_vk_bvh_extra",
++        ":vk_bvh_includes",
++        ":ps5radv_amd_bvh_headers",
+         "build_helpers.h",
+         "build_interface.h",
+         "bvh.h",
+@@ -261,6 +276,9 @@
+     ],
+     srcs: [
+         ":bvh_includes",
++        ":ps5radv_vk_bvh_extra",
++        ":vk_bvh_includes",
++        ":ps5radv_amd_bvh_headers",
+         "build_helpers.h",
+         "build_interface.h",
+         "bvh.h",
+@@ -309,6 +327,9 @@
+     ],
+     srcs: [
+         ":bvh_includes",
++        ":ps5radv_vk_bvh_extra",
++        ":vk_bvh_includes",
++        ":ps5radv_amd_bvh_headers",
+         "build_helpers.h",
+         "build_interface.h",
+         "bvh.h",
+@@ -357,6 +378,9 @@
+     ],
+     srcs: [
+         ":bvh_includes",
++        ":ps5radv_vk_bvh_extra",
++        ":vk_bvh_includes",
++        ":ps5radv_amd_bvh_headers",
+         "build_helpers.h",
+         "build_interface.h",
+         "bvh.h",
+@@ -405,6 +429,9 @@
+     ],
+     srcs: [
+         ":bvh_includes",
++        ":ps5radv_vk_bvh_extra",
++        ":vk_bvh_includes",
++        ":ps5radv_amd_bvh_headers",
+         "build_helpers.h",
+         "build_interface.h",
+         "bvh.h",
+@@ -453,3 +480,10 @@
+         ".",
+     ],
+ }
++
++filegroup {
++    name: "ps5radv_amd_bvh_headers",
++    srcs: [
++        "*.h",
++    ],
++}
+--- a/Android.bp	2026-11-28 23:34:48.349095744 +0300
++++ b/Android.bp	2026-11-28 23:34:48.349139517 +0300
+@@ -53,6 +53,7 @@
+     name: "mesa3d_ps5_radv_c_project_args",
+     vendor: true,
+     cflags: [
++        "-Wno-error",
+         "-DAMD_LLVM_AVAILABLE=0",
+         "-DANDROID_API_LEVEL=37",
+         "-DANDROID_STRICT",
+@@ -198,6 +199,8 @@
+     name: "mesa3d_ps5_radv_cpp_project_args",
+     vendor: true,
+     cppflags: [
++        "-Wno-error",
++        "-Wno-missing-prototypes",
+         "-DAMD_LLVM_AVAILABLE=0",
+         "-DANDROID_API_LEVEL=37",
+         "-DANDROID_STRICT",

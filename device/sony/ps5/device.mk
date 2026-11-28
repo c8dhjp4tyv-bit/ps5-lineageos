@@ -48,16 +48,18 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.hardware.gralloc=minigbm \
     ro.hardware.hwcomposer=drm
 
-# Software GLES/Vulkan until the AMD (radeonsi) Mesa build is wired up: ANGLE (GLES on Vulkan) on SwiftShader
+# GLES via ANGLE on Vulkan. Vulkan driver: RADV (vulkan.radv, built from external/mesa3d with the ps5radv
+# Soong modules); SwiftShader (vulkan.pastel) stays installed as a fallback (set ro.hardware.vulkan=pastel).
 PRODUCT_PACKAGES += \
     libEGL_angle \
     libGLESv1_CM_angle \
     libGLESv2_angle \
-    vulkan.pastel
+    vulkan.pastel \
+    vulkan.radv
 
 PRODUCT_VENDOR_PROPERTIES += \
     ro.hardware.egl=angle \
-    ro.hardware.vulkan=pastel \
+    ro.hardware.vulkan=radv \
     ro.opengles.version=196610
 
 PRODUCT_PROPERTY_OVERRIDES += \

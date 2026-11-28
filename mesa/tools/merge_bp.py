@@ -54,7 +54,7 @@ for _ in range(3):
     for rel in gen_files:
         t = gen_files[rel]
         for n in sorted(clash, key=len, reverse=True):
-            t2 = re.sub(r'"%s"' % re.escape(n), '"ps5radv_%s"' % n, t)
+            t2 = re.sub(r'"(:?)%s"' % re.escape(n), r'"\1ps5radv_%s"' % n, t)
             if t2 != t: t = t2; changed = True
         gen_files[rel] = t
     # second round: after renaming, newly renamed blocks might shadow others; stop when stable

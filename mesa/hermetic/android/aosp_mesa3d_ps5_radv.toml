@@ -2,7 +2,7 @@
 project_name = "mesa3d_ps5_radv"
 project_path = "external/mesa3d"
 build_system = "soong"
-patch_files = ["patches/amd_python_sources.patch"]
+patch_files = ["patches/ps5_radv_fixups.patch"]
 
 [copyright]
 license_name = "external_mesa3d_license"

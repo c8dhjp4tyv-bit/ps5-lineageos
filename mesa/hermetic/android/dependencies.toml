@@ -11,6 +11,9 @@ expat = [{ target_name = "libexpat" }]
 libzstd = [{ target_name = "libzstd" }]
 zstd = [{ target_name = "libzstd" }]
 
+[header_libraries]
+android-hwvulkan-headers = [{ target_name = "hwvulkan_headers" }]
+
 [programs]
 python3 = { version = "3.12.0" }
 python = { version = "3.12.0" }
