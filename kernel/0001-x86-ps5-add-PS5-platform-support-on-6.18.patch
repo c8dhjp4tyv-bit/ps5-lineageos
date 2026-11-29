@@ -7,6 +7,11 @@ Backport of the ps5-linux-patches 7.3.3 series to 6.18.65: platform
 setup, Salina xHCI/PHY, amdgpu PS5 paths, fan/LED/CEC/buzzer drivers
 and the mts Salina GBE driver.
 
+Original PS5 work: ps5-linux/ps5-linux-patches, linux.patch at
+0f615dc9e9416179b6545714f9cf4a0a643701ab. See kernel/UPSTREAM.md for the
+original commit history and component credits. This header identifies the
+backport author, not the authors of the upstream platform code.
+
 mts: bring the MAC up with interrupts masked before request_irq(),
 which hung the console when the interface was opened.
 ---

@@ -1,0 +1,17 @@
+License scope
+=============
+
+This repository contains components under different licenses. This file
+records existing license notices; it is not a repository-wide license grant.
+
+- Linux kernel material retains the licenses and copyright notices of the
+  underlying files, including GPL-2.0-only and MIT. See kernel/UPSTREAM.md and
+  LICENSES/ for the upstream sources and license texts.
+- The RADV patch modifies MIT-licensed Mesa files. The patch retains the
+  existing copyright and license notices; see mesa/README.md for the base.
+- Files explicitly marked Apache-2.0 are covered by that license.
+- For project-original files without an explicit license notice, this notice
+  grants no redistribution rights. Do not assume the license of a neighboring
+  component applies to those files.
+
+Firmware and ADB keys are not included in this repository.

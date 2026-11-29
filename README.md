@@ -15,8 +15,8 @@ Android 17 TV (`lineage_prospero-userdebug`) for the Sony PlayStation 5 Slim. Th
   `vendor/sony/prospero/proprietary/vendor/firmware/...`, and your own adb public key in `vendor/sony/prospero/adb_keys`.
 - `kernel/` ACK android17-6.18-lts + one PS5 platform patch, config v5, backport notes
 - `initramfs/` stage0 init that loop-mounts the Android images from the USB disk (needs a static busybox in `stage0/bin/`)
-- `scripts/` disk layout, install, boot switch, vendor.img patch helper
-- `qemu/` test rig (needs `initcall_blacklist=mp1_init,ps5_fan_init`)
+- [`scripts/`](scripts/README.md) explicit external-disk preflight, image update, boot switch, and offline vendor image tools
+- `qemu/` local test rig (needs `initcall_blacklist=mp1_init,ps5_fan_init`)
 - `mesa/` meson2hermetic configs and tools that generate Soong modules for RADV (`vulkan.radv`), see `mesa/README.md`
 
 ## Working on hardware
@@ -29,3 +29,5 @@ HDMI audio, wireless DualSense, Wi-Fi/Bluetooth, real suspend, SELinux enforcing
 In the Lineage 24 tree, run `breakfast prospero userdebug` and `m droid`. Use the default `out/`; images land in `out/target/product/prospero/`.
 
 The Android device codename is `prospero`. Keep `androidboot.hardware=ps5` in the boot arguments: it selects `init.ps5.rc` and `fstab.ps5` and is independent of the Android product name.
+
+See [license scope](LICENSE) and [kernel backport provenance](kernel/UPSTREAM.md) before redistributing the source.

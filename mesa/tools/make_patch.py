@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build hermetic/android/patches/ps5_radv_fixups.patch from edit rules applied to the generated output (out-radv)."""
 import os, subprocess, tempfile, sys
-root = os.path.expanduser('~/ps5/android/mesa-work')
+root = os.path.abspath(os.environ['PS5_MESA_WORKDIR'])
 gen = root + '/out-radv'
 pdir = root + '/mesa3d/hermetic/android/patches'
 APPEND = '__append__'
@@ -38,6 +38,5 @@ for f, edits in rules.items():
     for side, text in (('a', a), ('b', s)):
         p = f'{t}/{side}/{f}'; os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w').write(text)
     out += subprocess.run(['diff', '-u', f'a/{f}', f'b/{f}'], cwd=t, capture_output=True, text=True).stdout
-for old in os.listdir(pdir): os.remove(f'{pdir}/{old}')
 open(pdir + '/ps5_radv_fixups.patch', 'w').write(out)
 print('hunks:', out.count('\n@@ ') )

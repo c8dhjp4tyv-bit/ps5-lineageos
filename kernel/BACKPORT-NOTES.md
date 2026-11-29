@@ -1,8 +1,12 @@
 # ps5-linux-patches 7.3.3 -> 6.18.65 backport notes (2026-11-26)
 
-Tree: linux-6.18 (branch ps5-backport, uncommitted). Config: ps5-7.3.3.config via olddefconfig.
-Result: builds clean (bzImage 13 MB, modules OK). NOT boot-tested.
-Full diff: ps5-linux-6.18.patch
+Base: ACK `android17-6.18-lts` (`c22205f6c`), Linux 6.18.65. The exported patch and Android kernel configuration live in this directory. See [upstream provenance](UPSTREAM.md) for the input revision and original contributors.
+
+## Hardware status (2026-11-29)
+
+- PS5 Slim (firmware 13.60, AMD GPU `1002:13DB`): booted to LineageOS TV. amdgpu display output and ANGLE/RADV rendering, Salina Ethernet with DHCP/ADB, and wired DualSense (including pointer input) were tested.
+- Original PS5: untested. PS5 Pro: not supported by this build and untested.
+- Linux boot and driver probe do not imply Android feature support. HDMI audio, HDMI recovery, Wi-Fi/Bluetooth, hardware video decoding, and suspend/resume remain unverified or unsupported on Android.
 
 ## Deviations from the 7.3 patch
 - amdgpu_dm_connector.c / amdgpu_dm_freesync.c do not exist in 6.18: hunks folded into amdgpu_dm.c
