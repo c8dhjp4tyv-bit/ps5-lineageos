@@ -20,7 +20,7 @@ Android 17 TV (`lineage_prospero-userdebug`) for the Sony PlayStation 5 Slim. Th
 - `mesa/` meson2hermetic configs and tools that generate Soong modules for RADV (`vulkan.radv`), see `mesa/README.md`
 
 ## Working on hardware
-Boot to the TV launcher, GPU rendering via ANGLE and RADV, Ethernet with DHCP, ADB over TCP, wired DualSense input (including the touchpad as a mouse), and HDMI audio (48 kHz stereo PCM, verified via the monitor's headphone jack).
+Boot to the TV launcher, GPU rendering via ANGLE and RADV, Ethernet with DHCP, ADB over TCP, wired DualSense input (including the touchpad as a mouse), and HDMI audio (48 kHz stereo PCM, verified via the monitor's headphone jack). Android's software Codec2 store was verified on PS5 Slim by decoding all 120 frames of a 1080p H.264 clip.
 
 ## Not done or not yet verified
 HDMI audio hotplug, multichannel audio and passthrough, wireless DualSense, Wi-Fi/Bluetooth, real suspend, SELinux enforcing, FBE, recovery/OTA, firmware/model checks, and hardware video decoding.
