@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Replaces /etc/init/hw/init.ps5.rc inside the PS5 disk's vendor.img (raw ext4) with the local
-# device/sony/ps5/init.ps5.rc, keeping the SELinux label. No server, no rebuild.
+# device/sony/prospero/init.ps5.rc, keeping the SELinux label. No server, no rebuild.
 # usage: patch-vendor-rc.sh            (PS5 disk attached to this PC, no sudo needed)
 #        patch-vendor-rc.sh <vendor.img>   (patch a copy for testing)
 set -Eeuo pipefail
-dev="$HOME/ps5/android/device/sony/ps5"
+dev="$HOME/ps5/android/device/sony/prospero"
 rc="$dev/init.ps5.rc"
 inner=/etc/init/hw/init.ps5.rc
 feat="$dev/ps5-tv-features.xml"

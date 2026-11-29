@@ -3,7 +3,7 @@
 # initrd = AOSP ramdisk (gzip cpio) + overlay cpio (stage0 as /init, AOSP init as /init.android,
 # busybox, fstab, GPU firmware, mount points). Later archives override earlier ones.
 set -euo pipefail
-RD=${1:?ramdisk.img}; FW=${2:?firmware dir (vendor/sony/ps5/proprietary/vendor/firmware)}; OUT=${3:?out}
+RD=${1:?ramdisk.img}; FW=${2:?firmware dir (vendor/sony/prospero/proprietary/vendor/firmware)}; OUT=${3:?out}
 HERE=$(cd "$(dirname "$0")" && pwd)
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 mkdir "$W/ov" "$W/rd"

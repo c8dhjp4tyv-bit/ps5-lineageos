@@ -1,4 +1,4 @@
 LOCAL_PATH := $(call my-dir)
-ifeq ($(TARGET_DEVICE),ps5)
+ifeq ($(TARGET_DEVICE),prospero)
 include $(call all-makefiles-under,$(LOCAL_PATH))
 endif

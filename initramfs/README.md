@@ -7,6 +7,6 @@ cmdline for bring-up:
   root=/dev/ram0 rw console=tty0 androidboot.hardware=ps5 androidboot.selinux=permissive
   androidboot.console=tty0 video=DP-1:1920x1080@60 mitigations=off
 
-Untested: Android first-stage init may want an fstab (fstab.ps5) or may FATAL on missing early mounts;
-expect to iterate on this over SSH-less boots (journal is not available: use pstore/serial or the
-fbcon log). Keep Ubuntu on sda1/sda2 for rescue and for reading logs.
+Keep `androidboot.hardware=ps5` for the `lineage_prospero` product. Stage0 sets up the loop devices, and Android first-stage init reads `fstab.ps5` from the ramdisk.
+
+Keep Ubuntu on sda1/sda2 for rescue and reading logs.

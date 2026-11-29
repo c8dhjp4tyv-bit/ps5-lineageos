@@ -11,7 +11,7 @@ ssh -n -i $K $H "cat > ~/ps5-radv.sh <<EOS
 cd ~/lineage24
 export LC_ALL=C SOONG_NINJA=ninja
 source build/envsetup.sh >/dev/null 2>&1
-breakfast ps5 userdebug >/dev/null 2>&1
+breakfast prospero userdebug >/dev/null 2>&1
 m $1 > ~/ps5-radv.log 2>&1
 echo EXIT=\\\$? >> ~/ps5-radv.log
 EOS

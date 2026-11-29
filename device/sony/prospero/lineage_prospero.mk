@@ -13,13 +13,13 @@ $(call inherit-product, device/google/atv/products/atv_product.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/media_vendor.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/non_ab_device.mk)
 $(call inherit-product, vendor/lineage/config/common_full_tv.mk)
-$(call inherit-product, device/sony/ps5/device.mk)
+$(call inherit-product, device/sony/prospero/device.mk)
 
 # Keep the storage picker for sideloaded apps and the vendor network utility.
 PRODUCT_PACKAGES += DocumentsUI netutils-wrapper-1.0
 
-PRODUCT_NAME := lineage_ps5
-PRODUCT_DEVICE := ps5
+PRODUCT_NAME := lineage_prospero
+PRODUCT_DEVICE := prospero
 PRODUCT_BRAND := Sony
-PRODUCT_MODEL := PlayStation 5
+PRODUCT_MODEL := Sony PlayStation 5 Slim
 PRODUCT_MANUFACTURER := Sony

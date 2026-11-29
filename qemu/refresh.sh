@@ -3,7 +3,7 @@
 set -euo pipefail
 Q=$(cd "$(dirname "$0")" && pwd); O=$Q/../out
 for f in system vendor product system_ext; do
-  scp -q -i ~/.ssh/serverhive_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes rafanx1@waffle.serverhive.in:lineage24/out/target/product/ps5/$f.img $O/$f.img
+  scp -q -i ~/.ssh/serverhive_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes rafanx1@waffle.serverhive.in:lineage24/out/target/product/prospero/$f.img $O/$f.img
   simg2img $O/$f.img $Q/root/images/$f.img
 done
 [ -f $Q/root/images/metadata.img ] || mkfs.ext4 -q -F -L metadata $Q/root/images/metadata.img 64M

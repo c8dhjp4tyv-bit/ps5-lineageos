@@ -1,5 +1,5 @@
-LOCAL_PATH := device/sony/ps5
-$(call inherit-product-if-exists, vendor/sony/ps5/ps5-vendor.mk)
+LOCAL_PATH := device/sony/prospero
+$(call inherit-product-if-exists, vendor/sony/prospero/prospero-vendor.mk)
 $(call inherit-product, hardware/interfaces/audio/aidl/default/audio_effects.mk)
 # Use the same ART heap profile as the AOSP Cuttlefish TV product.
 $(call inherit-product, frameworks/native/build/phone-xhdpi-2048-dalvik-heap.mk)

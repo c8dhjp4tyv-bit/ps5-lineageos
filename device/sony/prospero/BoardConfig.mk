@@ -1,4 +1,4 @@
-DEVICE_PATH := device/sony/ps5
+DEVICE_PATH := device/sony/prospero
 
 TARGET_ARCH := x86_64
 TARGET_ARCH_VARIANT := x86_64
