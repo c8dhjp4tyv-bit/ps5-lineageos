@@ -6,7 +6,15 @@ Base: ACK `android17-6.18-lts` (`c22205f6c`), Linux 6.18.65. The exported patch 
 
 - PS5 Slim (firmware 13.60, AMD GPU `1002:13DB`): booted to LineageOS TV. amdgpu display output and ANGLE/RADV rendering, Salina Ethernet with DHCP/ADB, and wired DualSense (including pointer input) were tested.
 - Original PS5: untested. PS5 Pro: not supported by this build and untested.
-- Linux boot and driver probe do not imply Android feature support. HDMI audio, HDMI recovery, Wi-Fi/Bluetooth, hardware video decoding, and suspend/resume remain unverified or unsupported on Android.
+- Linux boot and driver probe do not imply Android feature support. HDMI recovery, Wi-Fi/Bluetooth, hardware video decoding, and suspend/resume remain unverified or unsupported on Android.
+
+## HDMI audio
+
+48 kHz, 16-bit stereo PCM playback was verified on PS5 Slim using a tone played through Android and heard at the monitor's headphone jack. Hotplug, other sinks, multichannel audio and passthrough have not been verified.
+
+After applying the main PS5 backport to the ACK base, apply [`0002-sound-hda-enable-ps5-hdmi-iec958.patch`](0002-sound-hda-enable-ps5-hdmi-iec958.patch). Merge [`prospero-hdmi.config`](prospero-hdmi.config) into [`config-android-ps5-v5.config`](config-android-ps5-v5.config) with the kernel's `scripts/kconfig/merge_config.sh`, then run `make olddefconfig`. Confirm `CONFIG_SND_HDA_INTEL`, `CONFIG_SND_HDA_CODEC_HDMI_GENERIC` and `CONFIG_SND_HDA_CODEC_HDMI_ATI` are `y` before building `bzImage`.
+
+The fragment builds the HDA controller and HDMI codecs into the kernel. The kernel patch turns on the digital output by default for the PS5 AMD HDMI controller/codec pair without changing the other converter bits or removing the mixer switch. The Android primary audio policy routes media to the corresponding ALSA PCM (`card 0, device 3`).
 
 ## Deviations from the 7.3 patch
 - amdgpu_dm_connector.c / amdgpu_dm_freesync.c do not exist in 6.18: hunks folded into amdgpu_dm.c
