@@ -7,8 +7,8 @@ Google's project TOMLs are not published, so `hermetic/android/*` here describe 
 2. `tools/conv.sh` runs `meson convert` and writes `out-radv/`.
 3. `tools/merge_bp.py out-radv <mesa3d copy> merged` adds only missing modules to the existing Android.bp files;
    clashing modules get a `ps5radv_` prefix. Existing blocks are never edited.
-4. Copy `merged/` and `hermetic/` into `external/mesa3d` and build `vulkan.radv`.
+4. Copy `merged/` and `hermetic/` into `external/mesa3d`. On the AOSP Mesa snapshot `875160ed32c`, apply `radv-android-deferred-swapchain.patch` from the Mesa checkout root, then build `vulkan.radv`.
 
-`tools/cycle.sh <target>` runs the whole loop (generate, fixup patch, merge, sync to a build server, build).
-Status: `vulkan.radv` builds from source (Soong) and installs to `/vendor/lib64/hw/vulkan.radv.so`.
-Hardware testing on the PS5 is the next step.
+`tools/cycle.sh <target>` runs the Android.bp generation, merge, sync and build. Apply the source patch separately.
+
+The PS5 boots and RADV detects the GPU through ANGLE. The original driver crashes in `radv_BindImageMemory2` when Android first acquires a deferred swapchain image. The backport imports the gralloc dma-buf and uses the actual plane layout before binding it. Validate the backport on PS5 hardware; QEMU without an AMD render node cannot exercise this path.

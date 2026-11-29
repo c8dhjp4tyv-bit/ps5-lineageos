@@ -1,0 +1,262 @@
+diff --git a/src/amd/vulkan/radv_android.c c/src/amd/vulkan/radv_android.c
+index 6f9acf0..ae31c87 100644
+--- a/src/amd/vulkan/radv_android.c
++++ c/src/amd/vulkan/radv_android.c
+@@ -9,11 +9,14 @@
+ #include "radv_device.h"
+ #include "radv_device_memory.h"
+ #include "radv_entrypoints.h"
++#include "radv_formats.h"
+ #include "radv_image.h"
+ #include "radv_physical_device.h"
+ 
+ #if DETECT_OS_ANDROID
++#include <errno.h>
+ #include <libsync.h>
++#include <unistd.h>
+ #include <vulkan/vk_android_native_buffer.h>
+ #endif /* DETECT_OS_ANDROID */
+ 
+@@ -25,37 +28,33 @@
+ 
+ #if DETECT_OS_ANDROID
+ 
+-VkResult
+-radv_image_from_gralloc(VkDevice device_h, const VkImageCreateInfo *base_info,
+-                        const VkNativeBufferANDROID *gralloc_info, const VkAllocationCallbacks *alloc,
+-                        VkImage *out_image_h)
++static bool
++radv_gralloc_has_dma_buf(const VkNativeBufferANDROID *gralloc_info)
++{
++   return gralloc_info && gralloc_info->handle && gralloc_info->handle->numFds > 0 &&
++          gralloc_info->handle->data[0] >= 0;
++}
+ 
++static VkResult
++radv_gralloc_import_memory(VkDevice device_h, const VkNativeBufferANDROID *gralloc_info,
++                           const VkAllocationCallbacks *alloc, VkDeviceMemory *memory_h)
+ {
+    VK_FROM_HANDLE(radv_device, device, device_h);
+    const struct radv_physical_device *pdev = radv_device_physical(device);
+-   VkImage image_h = VK_NULL_HANDLE;
+-   struct radv_image *image = NULL;
+-   VkResult result;
+-
+-   if (gralloc_info->handle->numFds < 1) {
+-      return vk_errorf(device, VK_ERROR_INVALID_EXTERNAL_HANDLE,
+-                       "VkNativeBufferANDROID::handle::numFds is %d, "
+-                       "expected >= 1",
+-                       gralloc_info->handle->numFds);
+-   }
+ 
+-   /* Do not close the gralloc handle's dma_buf. The lifetime of the dma_buf
+-    * must exceed that of the gralloc handle, and we do not own the gralloc
+-    * handle.
+-    */
+-   int dma_buf = gralloc_info->handle->data[0];
++   if (!radv_gralloc_has_dma_buf(gralloc_info))
++      return vk_error(device, VK_ERROR_INVALID_EXTERNAL_HANDLE);
+ 
+-   VkDeviceMemory memory_h;
++   /* The native handle retains ownership of its dma-buf. */
++   int fd = os_dupfd_cloexec(gralloc_info->handle->data[0]);
++   if (fd < 0)
++      return vk_error(device, errno == EMFILE || errno == ENFILE ? VK_ERROR_TOO_MANY_OBJECTS :
++                                                                   VK_ERROR_OUT_OF_HOST_MEMORY);
+ 
+    const VkImportMemoryFdInfoKHR import_info = {
+       .sType = VK_STRUCTURE_TYPE_IMPORT_MEMORY_FD_INFO_KHR,
+       .handleType = VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT,
+-      .fd = os_dupfd_cloexec(dma_buf),
++      .fd = fd,
+    };
+ 
+    /* Find the first VRAM memory type, or GART for PRIME images. */
+@@ -73,15 +72,30 @@ radv_image_from_gralloc(VkDevice device_h, const VkImageCreateInfo *base_info,
+    if (memory_type_index == -1)
+       memory_type_index = 0;
+ 
+-   result = radv_AllocateMemory(device_h,
+-                                &(VkMemoryAllocateInfo){
+-                                   .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
+-                                   .pNext = &import_info,
+-                                   /* Max buffer size, unused for imports */
+-                                   .allocationSize = 0x7FFFFFFF,
+-                                   .memoryTypeIndex = memory_type_index,
+-                                },
+-                                alloc, &memory_h);
++   VkResult result = radv_AllocateMemory(device_h,
++                                         &(VkMemoryAllocateInfo){
++                                            .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
++                                            .pNext = &import_info,
++                                            /* Max buffer size, unused for imports */
++                                            .allocationSize = 0x7FFFFFFF,
++                                            .memoryTypeIndex = memory_type_index,
++                                         },
++                                         alloc, memory_h);
++   if (result != VK_SUCCESS)
++      close(fd);
++   return result;
++}
++
++VkResult
++radv_image_from_gralloc(VkDevice device_h, const VkImageCreateInfo *base_info,
++                        const VkNativeBufferANDROID *gralloc_info, const VkAllocationCallbacks *alloc,
++                        VkImage *out_image_h)
++{
++   VK_FROM_HANDLE(radv_device, device, device_h);
++   VkImage image_h = VK_NULL_HANDLE;
++   VkDeviceMemory memory_h = VK_NULL_HANDLE;
++
++   VkResult result = radv_gralloc_import_memory(device_h, gralloc_info, alloc, &memory_h);
+    if (result != VK_SUCCESS)
+       return result;
+ 
+@@ -109,7 +123,7 @@ radv_image_from_gralloc(VkDevice device_h, const VkImageCreateInfo *base_info,
+    if (result != VK_SUCCESS)
+       goto fail_create_image;
+ 
+-   image = radv_image_from_handle(image_h);
++   struct radv_image *image = radv_image_from_handle(image_h);
+ 
+    radv_image_override_offset_stride(device, image, 0, gralloc_info->stride);
+ 
+@@ -130,6 +144,64 @@ fail_create_image:
+    return result;
+ }
+ 
++#ifdef VK_USE_PLATFORM_ANDROID_KHR
++VkResult
++radv_android_get_wsi_memory(VkDevice device_h, const VkBindImageMemoryInfo *bind_info, VkDeviceMemory *memory_h)
++{
++   VK_FROM_HANDLE(radv_device, device, device_h);
++   VK_FROM_HANDLE(radv_image, image, bind_info->image);
++   const VkNativeBufferANDROID *anb = vk_find_struct_const(bind_info->pNext, NATIVE_BUFFER_ANDROID);
++
++   if (!vk_image_is_android_native_buffer_alias(&image->vk) || image->disjoint || !radv_gralloc_has_dma_buf(anb))
++      return vk_error(device, VK_ERROR_INVALID_EXTERNAL_HANDLE);
++
++   if (image->vk.anb_memory != VK_NULL_HANDLE) {
++      *memory_h = image->vk.anb_memory;
++      return VK_SUCCESS;
++   }
++
++   const VkImageCreateInfo native_layout_info = {
++      .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
++      .pNext = anb,
++   };
++   VkImageDrmFormatModifierExplicitCreateInfoEXT mod_info;
++   VkSubresourceLayout layouts[4];
++   VkResult result = vk_android_get_anb_layout(&native_layout_info, &mod_info, layouts, ARRAY_SIZE(layouts));
++   if (result != VK_SUCCESS)
++      return result;
++
++   const struct radv_physical_device *pdev = radv_device_physical(device);
++   unsigned plane_count = image->plane_count;
++   if (radv_is_format_emulated(pdev, image->vk.format) || mod_info.drmFormatModifierPlaneCount < plane_count)
++      return vk_error(device, VK_ERROR_INVALID_EXTERNAL_HANDLE);
++
++   VkDeviceMemory imported = VK_NULL_HANDLE;
++   result = radv_gralloc_import_memory(device_h, anb, &device->vk.alloc, &imported);
++   if (result != VK_SUCCESS)
++      return result;
++
++   struct radv_device_memory *mem = radv_device_memory_from_handle(imported);
++   struct radeon_bo_metadata md;
++   device->ws->buffer_get_metadata(device->ws, mem->bo, &md);
++   for (unsigned plane = 0; plane < plane_count; ++plane)
++      image->planes[plane].surface.modifier = mod_info.drmFormatModifier;
++
++   result = radv_image_create_layout(device,
++                                     (struct radv_image_create_info){
++                                        .no_metadata_planes = true,
++                                        .bo_metadata = &md,
++                                     },
++                                     &mod_info, NULL, image);
++   if (result != VK_SUCCESS) {
++      radv_FreeMemory(device_h, imported, &device->vk.alloc);
++      return result;
++   }
++
++   *memory_h = image->vk.anb_memory = imported;
++   return VK_SUCCESS;
++}
++#endif /* VK_USE_PLATFORM_ANDROID_KHR */
++
+ #endif /* DETECT_OS_ANDROID */
+ 
+ #if RADV_SUPPORT_ANDROID_HARDWARE_BUFFER
+diff --git a/src/amd/vulkan/radv_android.h c/src/amd/vulkan/radv_android.h
+index 458c329..25ee26f 100644
+--- a/src/amd/vulkan/radv_android.h
++++ c/src/amd/vulkan/radv_android.h
+@@ -40,6 +40,11 @@ VkResult radv_image_from_gralloc(VkDevice device_h, const VkImageCreateInfo *bas
+                                  const VkNativeBufferANDROID *gralloc_info, const VkAllocationCallbacks *alloc,
+                                  VkImage *out_image_h);
+ 
++#ifdef VK_USE_PLATFORM_ANDROID_KHR
++VkResult radv_android_get_wsi_memory(VkDevice device_h, const VkBindImageMemoryInfo *bind_info,
++                                     VkDeviceMemory *memory_h);
++#endif
++
+ unsigned radv_ahb_format_for_vk_format(VkFormat vk_format);
+ 
+ VkFormat radv_select_android_external_format(const void *next, VkFormat default_format);
+diff --git a/src/amd/vulkan/radv_image.c c/src/amd/vulkan/radv_image.c
+index 4e01ab6..07a4c36 100644
+--- a/src/amd/vulkan/radv_image.c
++++ c/src/amd/vulkan/radv_image.c
+@@ -1353,6 +1353,14 @@ radv_destroy_image(struct radv_device *device, const VkAllocationCallbacks *pAll
+       radv_free_memory(device, pAllocator, mem);
+    }
+ 
++#ifdef VK_USE_PLATFORM_ANDROID_KHR
++   /* Deferred buffers are imported at bind time with the device allocator. */
++   if (image->vk.anb_memory != VK_NULL_HANDLE) {
++      VK_FROM_HANDLE(radv_device_memory, mem, image->vk.anb_memory);
++      radv_free_memory(device, &device->vk.alloc, mem);
++   }
++#endif
++
+    for (uint32_t i = 0; i < ARRAY_SIZE(image->bindings); i++) {
+       if (!image->bindings[i].addr)
+          continue;
+@@ -1484,6 +1492,16 @@ radv_image_create(VkDevice _device, const struct radv_image_create_info *create_
+       modifier = explicit_mod->drmFormatModifier;
+    }
+ 
++   if (vk_image_is_android_native_buffer_alias(&image->vk)) {
++      /* Capture the surface flags now; the gralloc layout arrives at bind time. */
++      VkImageCreateInfo layout_info = *pCreateInfo;
++      layout_info.tiling = image->vk.tiling = VK_IMAGE_TILING_DRM_FORMAT_MODIFIER_EXT;
++      for (unsigned plane = 0; plane < plane_count; ++plane)
++         image->planes[plane].surface.flags = radv_get_surface_flags(device, image, plane, &layout_info, format);
++      *pImage = radv_image_to_handle(image);
++      return VK_SUCCESS;
++   }
++
+    for (unsigned plane = 0; plane < plane_count; ++plane) {
+       image->planes[plane].surface.flags = radv_get_surface_flags(device, image, plane, pCreateInfo, format);
+       image->planes[plane].surface.modifier = modifier;
+@@ -1845,8 +1863,19 @@ radv_BindImageMemory2(VkDevice _device, uint32_t bindInfoCount, const VkBindImag
+       if (status)
+          *status->pResult = VK_SUCCESS;
+ 
+-      /* Ignore this struct on Android, we cannot access swapchain structures there. */
+-#ifdef RADV_USE_WSI_PLATFORM
++#if defined(VK_USE_PLATFORM_ANDROID_KHR)
++      if (!mem) {
++         VkDeviceMemory memory_h;
++         VkResult result = radv_android_get_wsi_memory(_device, &pBindInfos[i], &memory_h);
++         if (result != VK_SUCCESS) {
++            if (status)
++               *status->pResult = result;
++            return result;
++         }
++         mem = radv_device_memory_from_handle(memory_h);
++         offset = 0;
++      }
++#elif defined(RADV_USE_WSI_PLATFORM)
+       if (!mem) {
+          const VkBindImageMemorySwapchainInfoKHR *swapchain_info =
+             vk_find_struct_const(pBindInfos[i].pNext, BIND_IMAGE_MEMORY_SWAPCHAIN_INFO_KHR);
