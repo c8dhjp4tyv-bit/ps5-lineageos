@@ -12,10 +12,12 @@ PRODUCT_PACKAGES += \
     android.hardware.graphics.allocator-service.minigbm \
     mapper.minigbm \
     com.android.hardware.audio \
+    Ps5DisplayOverlay \
     TvProvider
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/ps5-tv-features.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/ps5-tv-features.xml
+    $(LOCAL_PATH)/ps5-tv-features.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/ps5-tv-features.xml \
+    $(LOCAL_PATH)/display/ps5-display-config.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/default.xml
 
 # The reference AIDL audio service derives its module instances from this policy.
 # Use its reference routes for bring-up; PS5 HDMI audio needs a hardware backend.
