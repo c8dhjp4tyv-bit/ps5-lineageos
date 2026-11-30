@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+service android-hardware-media-c2-prospero-test /vendor/bin/hw/android.hardware.media.c2-default-service
+    class hal
+    user mediacodec
+    group camera mediadrm drmrpc graphics
+    setenv MESA_GLSL_CACHE_DISABLE 1

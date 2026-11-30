@@ -3,3 +3,4 @@
 adb_keys
 out/
 *.log
+media/service/test-libs/

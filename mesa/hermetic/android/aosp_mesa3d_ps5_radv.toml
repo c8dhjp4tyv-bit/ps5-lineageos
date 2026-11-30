@@ -168,6 +168,7 @@ build_platforms = ["linux-x86_64"]
 [config.static_options]
 platforms = "android"
 vulkan-drivers = "amd"
+video-codecs = "all_free,h264dec"
 gallium-drivers = ""
 llvm = "disabled"
 glx = "disabled"

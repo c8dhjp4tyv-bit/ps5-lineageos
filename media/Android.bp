@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Build-only target. No service, manifest fragment or product package is added.
+// The future vendor service links this and the native prospero_avc backend.
+cc_library_static {
+    name: "libcodec2_prospero_avc_component",
+    vendor: true,
+    defaults: ["libcodec2-impl-defaults"],
+    cpp_std: "c++17",
+    srcs: ["codec2/ProsperoAvcComponent.cpp"],
+    export_include_dirs: ["codec2"],
+    local_include_dirs: ["."],
+    header_libs: ["libnativewindow_headers"],
+    shared_libs: ["libcodec2_soft_common"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+}
