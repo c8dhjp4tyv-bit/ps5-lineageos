@@ -1,6 +1,6 @@
 # Prospero VCN decoder bridge
 
-This is the native H.264 backend for a future Android Codec2 component, not a registered Android decoder. `prospero_avc` accepts complete AVC access units, decodes them on the PS5 Slim's AMD VCN via Vulkan Video, and returns 8-bit NV12 planes. It rejects both an unrelated GPU and software frame output.
+`prospero_avc` accepts complete H.264 access units, decodes them on the PS5 Slim's AMD VCN via Vulkan Video, and returns 8-bit NV12 planes. It rejects both an unrelated GPU and software frame output. The experimental Codec2 service in this directory exposes that backend to Android.
 
 ## Tested configuration
 
@@ -17,6 +17,16 @@ Compile `prospero_avc.c` and `tests/vcn_decode_check.c` for Android x86_64. Supp
 
 `codec2/ProsperoAvcComponent.cpp` wraps the backend as Codec2 component `c2.prospero.avc.decoder`, and `service/` hosts it as a vendor AIDL `IComponentStore/default` service. The component is limited to 1080p H.264, one access unit per work item, with EOS via a flagged work item.
 
-Verified on PS5 Slim (1080p, 120 frames, explicit codec name through `MediaCodec`): all 120 frame hashes and timestamps match the software reference, and the codec reports hardware-accelerated, vendor, not software-only. The XML rank is high enough to be listed, but the stock software decoder remains the default choice; apps do not use VCN automatically yet.
+Verified on PS5 Slim on the earlier YV12 build: 1080p H.264 selected the Prospero codec by default and matched the CPU reference in byte-buffer, ImageReader Surface, flush/replay, and 720p-to-1080p tests. The tested 4K stream selected the software codec. These tests did not sample the video as a GPU texture.
 
-The stock Codec2 sandbox blocks the Vulkan driver, so `service/android.hardware.media.c2-extended-seccomp_policy` adds the syscalls measured with `strace` on the console. For the test, the FFmpeg and backend libraries are prebuilt and staged under `service/test-libs/` (not committed). Not yet verified: output to a Surface, seeking and resolution changes, 4K, other codecs, DRM, SELinux enforcing mode, or making VCN the default decoder.
+The NV12 build also passed a GPU-backed Surface test on a physical PS5 Slim: Brave automatically selected `c2.prospero.avc.decoder` for a local 1920×1080 H.264 clip and displayed it. At the capture point Brave reported 1,589 frames presented and zero dropped in looped playback.
+
+The [RADV and minigbm patches](../mesa/experiments/README.md) import the allocator's actual DRM format and plane layout. The device's `system_ext` init rule enables sealed memfd for Codec2 FMQ before zygote starts: the Prospero kernel has no ashmem device, and older target SDK applications otherwise try to use it. The service extends the stock Codec2 seccomp policy with the calls needed by the Vulkan path.
+
+### Build the optional service
+
+1. Stage this directory as `external/prospero-codec2` in the LineageOS tree. Place Android x86_64 builds of `libavutil.so`, `libavcodec.so`, and `libprospero_avc.so` in `service/test-libs/`. They are not in this repository.
+2. Apply the linked Mesa and minigbm patches and build their Prospero targets. For a full image that includes the decoder, add `android.hardware.media.c2-prospero-test-service` to the Prospero product's `PRODUCT_PACKAGES`. Without this optional package the product still uses the Android software decoder.
+3. Rebuild both `vendor` and `system_ext`; updating `vendor` alone will not install the memfd init rule.
+
+Secure/DRM playback, 4K hardware decoding, other hardware codecs and SELinux enforcing were not verified.

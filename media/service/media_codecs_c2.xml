@@ -2,15 +2,17 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <MediaCodecs>
     <Decoders>
-        <!-- Explicit testing only. The normal software decoder stays preferred. -->
-        <MediaCodec name="c2.prospero.avc.decoder" type="video/avc" rank="4096">
-            <Limit name="size" min="64x64" max="1920x1080" />
+        <!-- Lower rank is preferred; the Android software decoder is 512. Streams
+             above 1080p, outside these limits, or beyond the profiles listed by
+             the component are not matched and keep using the software decoder. -->
+        <MediaCodec name="c2.prospero.avc.decoder" type="video/avc" rank="256">
+            <Limit name="size" min="64x64" max="1920x1088" />
             <Limit name="alignment" value="2x2" />
             <Limit name="block-size" value="16x16" />
-            <Limit name="block-count" range="16-8160" />
+            <Limit name="block-count" range="16-16384" />
             <Limit name="blocks-per-second" range="16-244800" />
-            <Limit name="bitrate" range="1-20000000" />
-            <Limit name="concurrent-instances" max="1" />
+            <Limit name="bitrate" range="1-40000000" />
+            <Limit name="concurrent-instances" max="2" />
         </MediaCodec>
     </Decoders>
 </MediaCodecs>

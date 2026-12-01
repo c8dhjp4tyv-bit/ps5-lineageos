@@ -1,0 +1,88 @@
+--- a/src/amd/vulkan/radv_android.c
++++ b/src/amd/vulkan/radv_android.c
+@@ -15,7 +15,9 @@
+ 
+ #if DETECT_OS_ANDROID
+ #include <errno.h>
++#include <drm_fourcc.h>
+ #include <libsync.h>
++#include <system/graphics.h>
+ #include <unistd.h>
+ #include <vulkan/vk_android_native_buffer.h>
+ #endif /* DETECT_OS_ANDROID */
+@@ -23,6 +25,7 @@
+ #include "util/os_file.h"
+ 
+ #include "vk_android.h"
++#include "vk_common_entrypoints.h"
+ #include "vk_log.h"
+ #include "vk_util.h"
+ 
+@@ -206,6 +209,17 @@
+ 
+ #if RADV_SUPPORT_ANDROID_HARDWARE_BUFFER
+ 
++#if defined(PROSPERO_RADV_VIDEO_TEST) && PROSPERO_RADV_VIDEO_TEST
++static bool
++radv_prospero_is_yuv_ahb(const struct AHardwareBuffer *buffer)
++{
++   AHardwareBuffer_Desc desc;
++   AHardwareBuffer_describe(buffer, &desc);
++   return desc.format == AHARDWAREBUFFER_FORMAT_Y8Cb8Cr8_420 ||
++          desc.format == HAL_PIXEL_FORMAT_YV12;
++}
++#endif
++
+ static inline VkFormat
+ vk_format_from_android(unsigned android_format, unsigned android_usage)
+ {
+@@ -386,6 +400,13 @@
+    VK_FROM_HANDLE(radv_device, dev, device_h);
+    struct radv_physical_device *pdev = radv_device_physical(dev);
+ 
++#if defined(PROSPERO_RADV_VIDEO_TEST) && PROSPERO_RADV_VIDEO_TEST
++   /* The Android flexible format does not specify NV12 versus YV12. Use
++    * gralloc's DRM format and color metadata for the external sampler. */
++   if (radv_prospero_is_yuv_ahb(buffer))
++      return vk_common_GetAndroidHardwareBufferPropertiesANDROID(device_h, buffer, pProperties);
++#endif
++
+    VkAndroidHardwareBufferFormatPropertiesANDROID *format_prop =
+       vk_find_struct(pProperties->pNext, ANDROID_HARDWARE_BUFFER_FORMAT_PROPERTIES_ANDROID);
+ 
+@@ -484,10 +505,32 @@
+    if (mem->image) {
+       struct radeon_bo_metadata metadata;
+       device->ws->buffer_get_metadata(device->ws, mem->bo, &metadata);
+-
+       struct radv_image_create_info create_info = {.no_metadata_planes = true, .bo_metadata = &metadata};
+-
+-      result = radv_image_create_layout(device, create_info, NULL, NULL, mem->image);
++      const VkImageDrmFormatModifierExplicitCreateInfoEXT *layout = NULL;
++
++#if defined(PROSPERO_RADV_VIDEO_TEST) && PROSPERO_RADV_VIDEO_TEST
++      VkImageDrmFormatModifierExplicitCreateInfoEXT mod_info;
++      VkSubresourceLayout planes[4];
++      if (radv_prospero_is_yuv_ahb(info->buffer)) {
++         result = vk_android_get_ahb_layout(info->buffer, &mod_info, planes, ARRAY_SIZE(planes));
++         if (result != VK_SUCCESS || mod_info.drmFormatModifier != DRM_FORMAT_MOD_LINEAR ||
++             mod_info.drmFormatModifierPlaneCount != mem->image->plane_count) {
++            radv_bo_destroy(device, NULL, mem->bo);
++            mem->bo = NULL;
++            return VK_ERROR_INVALID_EXTERNAL_HANDLE;
++         }
++
++         for (unsigned i = 0; i < mem->image->plane_count; ++i)
++            mem->image->planes[i].surface.modifier = mod_info.drmFormatModifier;
++
++         /* The explicit modifier describes the BO; do not replace it with
++          * a guessed layout derived from the AMDGPU metadata. */
++         create_info.bo_metadata = NULL;
++         layout = &mod_info;
++      }
++#endif
++
++      result = radv_image_create_layout(device, create_info, layout, NULL, mem->image);
+       if (result != VK_SUCCESS) {
+          radv_bo_destroy(device, NULL, mem->bo);
+          mem->bo = NULL;

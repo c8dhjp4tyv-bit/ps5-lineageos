@@ -23,7 +23,7 @@ namespace android {
 namespace {
 
 constexpr uint32_t kMaxWidth = 1920;
-constexpr uint32_t kMaxHeight = 1080;
+constexpr uint32_t kMaxHeight = 1088;
 constexpr uint32_t kOutputDelay = 16;
 constexpr size_t kMaxCsd = 1U << 20;
 
@@ -50,13 +50,35 @@ public:
             .withConstValue(new C2StreamPixelFormatInfo::output(0u, HAL_PIXEL_FORMAT_YCBCR_420_888))
             .build());
         addParameter(DefineParam(profile_, C2_PARAMKEY_PROFILE_LEVEL)
-            .withConstValue(new C2StreamProfileLevelInfo::input(0u, C2Config::PROFILE_AVC_HIGH,
-                                                               C2Config::LEVEL_AVC_4))
-            .build());
+            .withDefault(new C2StreamProfileLevelInfo::input(0u,
+                    C2Config::PROFILE_AVC_CONSTRAINED_BASELINE, C2Config::LEVEL_AVC_4_1))
+            .withFields({
+                C2F(profile_, profile).oneOf({
+                    C2Config::PROFILE_AVC_CONSTRAINED_BASELINE, C2Config::PROFILE_AVC_BASELINE,
+                    C2Config::PROFILE_AVC_MAIN, C2Config::PROFILE_AVC_CONSTRAINED_HIGH,
+                    C2Config::PROFILE_AVC_PROGRESSIVE_HIGH, C2Config::PROFILE_AVC_HIGH}),
+                C2F(profile_, level).oneOf({
+                    C2Config::LEVEL_AVC_1, C2Config::LEVEL_AVC_1B, C2Config::LEVEL_AVC_1_1,
+                    C2Config::LEVEL_AVC_1_2, C2Config::LEVEL_AVC_1_3, C2Config::LEVEL_AVC_2,
+                    C2Config::LEVEL_AVC_2_1, C2Config::LEVEL_AVC_2_2, C2Config::LEVEL_AVC_3,
+                    C2Config::LEVEL_AVC_3_1, C2Config::LEVEL_AVC_3_2, C2Config::LEVEL_AVC_4,
+                    C2Config::LEVEL_AVC_4_1, C2Config::LEVEL_AVC_4_2})})
+            .withSetter(SetProfileLevel).build());
         addParameter(DefineParam(maxInput_, C2_PARAMKEY_INPUT_MAX_BUFFER_SIZE)
             .withConstValue(new C2StreamMaxBufferSizeInfo::input(0u, 4U << 20)).build());
     }
 private:
+    static C2R SetProfileLevel(bool, C2P<C2StreamProfileLevelInfo::input>& me) {
+        C2R result = C2R::Ok();
+        if (!me.F(me.v.profile).supportsNow(me.v.profile)) {
+            result = result.plus(C2SettingResultBuilder::BadValue(me.F(me.v.profile)));
+        }
+        if (!me.F(me.v.level).supportsNow(me.v.level)) {
+            result = result.plus(C2SettingResultBuilder::BadValue(me.F(me.v.level)));
+        }
+        return result;
+    }
+
     static C2R SetPictureSize(bool, const C2P<C2StreamPictureSizeInfo::output>& old,
                              C2P<C2StreamPictureSizeInfo::output>& next) {
         C2R result = C2R::Ok();
@@ -255,8 +277,11 @@ private:
         std::shared_ptr<C2GraphicBlock> block;
         const uint32_t width = static_cast<uint32_t>(frame.width);
         const uint32_t height = static_cast<uint32_t>(frame.height);
-        c2_status_t status = pool->fetchGraphicBlock((width + 127) & ~127u, height,
-            HAL_PIXEL_FORMAT_YV12, {C2MemoryUsage::CPU_READ, C2MemoryUsage::CPU_WRITE}, &block);
+        // Prospero minigbm resolves flexible 4:2:0 to NV12. Its luma and
+        // interleaved chroma pitches are both compatible with GFX10 linear import.
+        c2_status_t status = pool->fetchGraphicBlock(width, height,
+            HAL_PIXEL_FORMAT_YCBCR_420_888,
+            {C2MemoryUsage::CPU_READ, C2MemoryUsage::CPU_WRITE}, &block);
         if (status != C2_OK) return status;
         if (!block) return C2_NO_MEMORY;
         {

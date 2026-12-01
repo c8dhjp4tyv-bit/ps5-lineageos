@@ -19,7 +19,7 @@ namespace c2aidl = ::aidl::android::hardware::media::c2;
 constexpr char kStoreInstance[] = "android.hardware.media.c2.IComponentStore/default";
 constexpr char kSeccomp[] = "/vendor/etc/seccomp_policy/android.hardware.media.c2-default-seccomp_policy";
 constexpr char kExtendedSeccomp[] = "/vendor/etc/seccomp_policy/android.hardware.media.c2-extended-seccomp_policy";
-constexpr C2Component::rank_t kTestRank = 4096;
+constexpr C2Component::rank_t kTestRank = 256;
 
 class ProsperoStore final : public C2ComponentStore {
 public:
