@@ -20,10 +20,10 @@ Android 17 TV (`lineage_prospero-userdebug`) for the Sony PlayStation 5 Slim. Th
 - `mesa/` meson2hermetic configs and tools that generate Soong modules for RADV (`vulkan.radv`), see `mesa/README.md`
 
 ## Working on hardware
-Boot to the TV launcher, GPU rendering via ANGLE and RADV, Ethernet with DHCP, ADB over TCP, wired DualSense input (including the touchpad as a mouse), and HDMI stereo audio. The optional [VCN Codec2 build](media/README.md) was verified on PS5 Slim: Brave automatically selected the hardware decoder and displayed a 1080p H.264 clip.
+Boot to the TV launcher, GPU rendering via ANGLE and RADV, Ethernet with DHCP, ADB over TCP, wired DualSense input (including the touchpad as a mouse), and HDMI stereo audio. [Bluetooth and wireless DualSense input](kernel/BACKPORT-NOTES.md#bluetooth-bring-up) work on the PS5 Slim test build. The optional [VCN Codec2 build](media/README.md) was verified on PS5 Slim: Brave automatically selected the hardware decoder and displayed a 1080p H.264 clip.
 
 ## Not done or not yet verified
-HDMI audio hotplug, multichannel audio and passthrough, wireless DualSense, Wi-Fi/Bluetooth, real suspend, SELinux enforcing, FBE, recovery/OTA, firmware/model checks, 4K hardware decoding, other hardware video codecs, and DRM playback.
+HDMI audio hotplug, multichannel audio and passthrough, Wi-Fi, Bluetooth audio, real suspend, SELinux enforcing, FBE, recovery/OTA, firmware/model checks, 4K hardware decoding, other hardware video codecs, and DRM playback.
 
 ## Build
 In the Lineage 24 tree, run `breakfast prospero userdebug` and `m droid`. Use the default `out/`; images land in `out/target/product/prospero/`.

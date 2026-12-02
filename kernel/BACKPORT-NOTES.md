@@ -2,11 +2,11 @@
 
 Base: ACK `android17-6.18-lts` (`c22205f6c`), Linux 6.18.65. The exported patch and Android kernel configuration live in this directory. See [upstream provenance](UPSTREAM.md) for the input revision and original contributors.
 
-## Hardware status (2026-11-29)
+## Hardware status (2026-12-02)
 
 - PS5 Slim (firmware 13.60, AMD GPU `1002:13DB`): booted to LineageOS TV. amdgpu display output and ANGLE/RADV rendering, Salina Ethernet with DHCP/ADB, and wired DualSense (including pointer input) were tested.
 - Original PS5: untested. PS5 Pro: not supported by this build and untested.
-- Linux boot and driver probe do not imply Android feature support. HDMI recovery, Wi-Fi/Bluetooth, hardware video decoding, and suspend/resume remain unverified or unsupported on Android.
+- Android Bluetooth and wireless DualSense input were tested on PS5 Slim; Bluetooth audio, Wi-Fi, HDMI recovery, and suspend/resume remain unverified. The optional [VCN Codec2 build](../media/README.md) has been tested on PS5 Slim.
 
 ## HDMI audio
 
@@ -15,6 +15,16 @@ Base: ACK `android17-6.18-lts` (`c22205f6c`), Linux 6.18.65. The exported patch 
 After applying the main PS5 backport to the ACK base, apply [`0002-sound-hda-enable-ps5-hdmi-iec958.patch`](0002-sound-hda-enable-ps5-hdmi-iec958.patch). Merge [`prospero-hdmi.config`](prospero-hdmi.config) into [`config-android-ps5-v5.config`](config-android-ps5-v5.config) with the kernel's `scripts/kconfig/merge_config.sh`, then run `make olddefconfig`. Confirm `CONFIG_SND_HDA_INTEL`, `CONFIG_SND_HDA_CODEC_HDMI_GENERIC` and `CONFIG_SND_HDA_CODEC_HDMI_ATI` are `y` before building `bzImage`.
 
 The fragment builds the HDA controller and HDMI codecs into the kernel. The kernel patch turns on the digital output by default for the PS5 AMD HDMI controller/codec pair without changing the other converter bits or removing the mixer switch. The Android primary audio policy routes media to the corresponding ALSA PCM (`card 0, device 3`).
+
+## Bluetooth bring-up
+
+The PS5 Slim's `0e8d:3603` MediaTek controller enumerates on USB. The original Android kernel config builds `btusb` and `rfkill` as modules, which the PS5 Android boot does not load. Merge [`prospero-bluetooth.config`](prospero-bluetooth.config) after the HDMI fragment for a kernel test and confirm `CONFIG_BT_MTK=y` after `olddefconfig`.
+
+Make `mediatek/BT_RAM_CODE_MT7961_1_2_hdr.bin` and `mediatek/BT_RAM_CODE_MT7961_1a_2_hdr.bin` from linux-firmware available when the built-in driver first probes. For a test build, append both names to `CONFIG_EXTRA_FIRMWARE` without dropping `amdgpu/ps5_vcn.bin`, and point `CONFIG_EXTRA_FIRMWARE_DIR` to a local directory with all three files. Do not add firmware blobs to this repository.
+
+The first test boot loaded the MT7961 firmware but bound both interface 0 and interface 3 of the same USB device. The second instance, `hci1`, timed out on HCI Reset. Apply [`0003-Bluetooth-btusb-resolve-quirks-before-checking-interface.patch`](0003-Bluetooth-btusb-resolve-quirks-before-checking-interface.patch): the probe now resolves USB device quirks before checking `BTUSB_IFNUM_0`, which is already set for this MediaTek device by the PS5 backport.
+
+The Android device makefile installs the default AIDL Bluetooth HAL, the Bluetooth and BLE feature declarations, and enables the HID Host profile. The single-HCI test boot verified `hci0` and Android HCI access. The DualSense reached the HID profile, but Android could not forward reports to the kernel because the old config left `UHID` as an unloaded module. The fragment now builds UHID in, so the stock Android `/dev/uhid` permission and labeling rules can take effect. Wireless DualSense input worked on the UHID test build according to the console operator; the Bluetooth input bus was not subsequently verified over ADB.
 
 ## Deviations from the 7.3 patch
 - amdgpu_dm_connector.c / amdgpu_dm_freesync.c do not exist in 6.18: hunks folded into amdgpu_dm.c
