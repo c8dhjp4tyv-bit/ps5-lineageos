@@ -6,7 +6,7 @@ Base: ACK `android17-6.18-lts` (`c22205f6c`), Linux 6.18.65. The exported patch 
 
 - PS5 Slim (firmware 13.60, AMD GPU `1002:13DB`): booted to LineageOS TV. amdgpu display output and ANGLE/RADV rendering, Salina Ethernet with DHCP/ADB, and wired DualSense (including pointer input) were tested.
 - Original PS5: untested. PS5 Pro: not supported by this build and untested.
-- Android Bluetooth and wireless DualSense input were tested on PS5 Slim; Bluetooth audio, Wi-Fi, HDMI recovery, and suspend/resume remain unverified. The optional [VCN Codec2 build](../media/README.md) has been tested on PS5 Slim.
+- Android Bluetooth, wireless DualSense input and Wi-Fi client mode were tested on PS5 Slim; Bluetooth audio, Wi-Fi hotspot, HDMI recovery, and suspend/resume remain unverified. The optional [VCN Codec2 build](../media/README.md) has been tested on PS5 Slim.
 
 ## HDMI audio
 
@@ -25,6 +25,24 @@ Make `mediatek/BT_RAM_CODE_MT7961_1_2_hdr.bin` and `mediatek/BT_RAM_CODE_MT7961_
 The first test boot loaded the MT7961 firmware but bound both interface 0 and interface 3 of the same USB device. The second instance, `hci1`, timed out on HCI Reset. Apply [`0003-Bluetooth-btusb-resolve-quirks-before-checking-interface.patch`](0003-Bluetooth-btusb-resolve-quirks-before-checking-interface.patch): the probe now resolves USB device quirks before checking `BTUSB_IFNUM_0`, which is already set for this MediaTek device by the PS5 backport.
 
 The Android device makefile installs the default AIDL Bluetooth HAL, the Bluetooth and BLE feature declarations, and enables the HID Host profile. The single-HCI test boot verified `hci0` and Android HCI access. The DualSense reached the HID profile, but Android could not forward reports to the kernel because the old config left `UHID` as an unloaded module. The fragment now builds UHID in, so the stock Android `/dev/uhid` permission and labeling rules can take effect. Wireless DualSense input worked on the UHID test build according to the console operator; the Bluetooth input bus was not subsequently verified over ADB.
+
+## Wi-Fi bring-up
+
+The PS5 Slim's internal MediaTek MT7961 (`14c3:7961`, PCI function `40:00.7`) works as an Android client with the following setup. Built into the kernel (see [`prospero-wifi.config`](prospero-wifi.config)): cfg80211, mac80211 and signed regulatory-database verification. Built as modules: `mt76`, `mt76-connac-lib`, `mt792x-lib`, `mt7921-common` and `mt7921e`. Embed the MT7961 Wi-Fi RAM and ROM-patch images (both the `1` and `1a` variants) plus `regulatory.db` and `regulatory.db.p7s` from linux-firmware and wireless-regdb through `CONFIG_EXTRA_FIRMWARE`, alongside the existing entries. Do not disable `CONFIG_CFG80211_REQUIRE_SIGNED_REGDB` and do not add firmware blobs to this repository.
+
+Apply [`0005-wifi-mt7921-disable-firmware-pm-on-PS5.patch`](0005-wifi-mt7921-disable-firmware-pm-on-PS5.patch), which backports [PS5 Linux's fix](https://github.com/ps5-linux/ps5-linux-patches/pull/89). With firmware power saving enabled the driver stops at `driver own failed` (`LPCTL` stays `0x4`), as also [reported upstream](https://github.com/ps5-linux/ps5-linux-loader/issues/70). The driver must be loaded after boot: a built-in driver failed the same handshake on this console even with the probe deferred until the Sony SPCIE function was ready.
+
+Package the five modules and their `depmod` output in `/vendor/lib64/prospero-wifi`, and install [`wifi/init.prospero.wifi-modules.rc`](../device/sony/prospero/wifi/init.prospero.wifi-modules.rc) only for builds that carry that bundle. It loads `mt7921e disable_aspm=1` once Android has booted. The module bundle must come from the same kernel build, because the modules are version-checked. `device.mk` installs the supplicant, the Wi-Fi feature declaration and its data directories, but does not package the modules.
+
+Android uses the stock vendor AIDL `wpa_supplicant` and nl80211 on `wlan0`, with no chipset-specific vendor HAL, so the framework logs harmless errors for HAL-only calls such as suspend optimizations. TV Settings hides the network list while Ethernet is connected unless `settings put global wifi_always_requested 1` is set.
+
+Verified on a PS5 Slim, firmware 13.60, with Ethernet also connected:
+- the driver loaded after boot, negotiated firmware (ASIC `79610010`) and created `wlan0`;
+- scanning listed 2.4 GHz and 5 GHz networks, and the console associated with a WPA3 (SAE) network at 5 GHz, 802.11ax, receiving an IPv4 lease;
+- Android's own connectivity probes through `wlan0` passed (DNS, HTTP and HTTPS 204) and marked the network validated;
+- an 80 MB file moved over ADB-over-Wi-Fi in both directions with identical SHA-256, and a one-minute soak produced no driver errors, crashes or Bluetooth faults, with Bluetooth active.
+
+Not verified: throughput without Ethernet attached (the PS5's Ethernet link stayed up when the sharing host dropped it), 2.4 GHz association, WPA2, hotspot, Wi-Fi Direct and suspend. Bluetooth audio is separate and also unverified.
 
 ## Deviations from the 7.3 patch
 - amdgpu_dm_connector.c / amdgpu_dm_freesync.c do not exist in 6.18: hunks folded into amdgpu_dm.c
