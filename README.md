@@ -10,9 +10,9 @@ Android 17 TV (`lineage_prospero-userdebug`) for the Sony PlayStation 5 Slim. Th
 
 ## Layout
 - `device/sony/prospero/` device tree (BoardConfig, init.ps5.rc, fstab, features, sepolicy, minigbm patch)
-- `vendor/sony/prospero/` makefiles only. Firmware blobs and `adb_keys` are not in this repo:
-  put `cyan_skillfish2_*.bin` (linux-firmware) and the NXP `pcieuartiw620_combo_v1.bin` under
-  `vendor/sony/prospero/proprietary/vendor/firmware/...`, and your own adb public key in `vendor/sony/prospero/adb_keys`.
+- `vendor/sony/prospero/` generated makefiles only. The GPU firmware is not in this repo: copy
+  `amdgpu/cyan_skillfish2_*.bin` from linux-firmware to `<dir>/vendor/firmware/amdgpu/` and run
+  `device/sony/prospero/extract-files.py <dir>`.
 - [`kernel/`](kernel/BACKPORT-NOTES.md) ACK `android17-6.18-lts` backport, baseline config, and HDMI audio patch and config fragment
 - `initramfs/` stage0 init that loop-mounts the Android images from the USB disk (needs a static busybox in `stage0/bin/`)
 - [`scripts/`](scripts/README.md) explicit external-disk preflight, image update, boot switch, and offline vendor image tools

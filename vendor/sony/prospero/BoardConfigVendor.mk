@@ -1,1 +1,3 @@
-# Nothing board-specific yet.
+#
+# Automatically generated file. DO NOT MODIFY
+#
