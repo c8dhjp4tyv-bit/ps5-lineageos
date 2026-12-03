@@ -23,6 +23,10 @@ The NV12 build also passed a GPU-backed Surface test on a physical PS5 Slim: Bra
 
 The [RADV and minigbm patches](../mesa/experiments/README.md) import the allocator's actual DRM format and plane layout. The device's `system_ext` init rule enables sealed memfd for Codec2 FMQ before zygote starts: the Prospero kernel has no ashmem device, and older target SDK applications otherwise try to use it. The service extends the stock Codec2 seccomp policy with the calls needed by the Vulkan path.
 
+### Build the libraries from source
+
+`build-ffmpeg.sh <android-tree> <work-dir>` downloads the pinned FFmpeg 8.0.1 tarball, checks its SHA-256 and the upstream signature, and builds `libavcodec`, `libavformat` and `libavutil` (LGPL, H.264 and Vulkan hardware decoding only) with the clang and NDK sysroot of the tree, then builds `libprospero_avc.so` and the `vcn_decode_check` tool. The exported symbols and dependencies of the libraries match the ones used for the console tests. Copy the three libraries and `libprospero_avc.so` to `service/test-libs/` for the steps below. The tree must have built the NDK sysroot (`m ndk`) and the Bionic start files first.
+
 ### Build the optional service
 
 1. Stage this directory as `external/prospero-codec2` in the LineageOS tree. Place Android x86_64 builds of `libavutil.so`, `libavcodec.so`, and `libprospero_avc.so` in `service/test-libs/`. They are not in this repository.
