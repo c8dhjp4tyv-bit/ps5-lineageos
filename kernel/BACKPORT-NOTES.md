@@ -53,7 +53,9 @@ Apply [`0006`](0006-ps5-spcie-keep-bus-mastering-across-suspend.patch) to [`0009
 - `0008`: the Salina xHCI's software event poller kept accessing the halted controller.
 - `0009`: handing the MT7921 to its firmware on suspend failed `HIF_CTRL` (about every second run) or, once the Bluetooth function was asleep, hung the console.
 
-With all four, 12 of 12 runs passed: six with every device suspended in order and the Bluetooth USB device removed (each such run had hung before) and six with the defaults. Waking from a real s2idle is not implemented yet.
+With all four, 12 of 12 runs passed: six with every device suspended in order and the Bluetooth USB device removed (each such run had hung before) and six with the defaults.
+
+[`0011`](0011-ps5-spcie-wake-on-power-button.patch) wakes the console from a real s2idle with the power button: the EMC reports presses over ICC, so the ICC interrupt stays on during sleep and only a power button press counts as a wakeup event. Arming it with `enable_irq_wake()` instead woke the console within a second, on the HDMI notification sent when the display turns off. On PS5 Slim, Android suspended after the power button turned the screen off (orange light) and resumed on the next press; the 12-run test above passed again. A connected DualSense still keeps the console awake: its motion sensor node reports about 1,450 events per second.
 
 ## Indicator light
 
