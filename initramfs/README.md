@@ -16,4 +16,5 @@ partition as `androidboot.boot_part_uuid`, so only the disk the console booted f
 another disk is connected:
 
     root=/dev/ram0 rw rdinit=/init console=tty0 idle=halt preempt=full androidboot.hardware=ps5
-    androidboot.selinux=enforcing androidboot.boot_part_uuid=<PARTUUID of boot>
+    androidboot.selinux=enforcing firmware_class.path=/vendor/firmware
+    androidboot.boot_part_uuid=<PARTUUID of boot>
