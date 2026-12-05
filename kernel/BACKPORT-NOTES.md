@@ -55,6 +55,10 @@ Apply [`0006`](0006-ps5-spcie-keep-bus-mastering-across-suspend.patch) to [`0009
 
 With all four, 12 of 12 runs passed: six with every device suspended in order and the Bluetooth USB device removed (each such run had hung before) and six with the defaults. Waking from a real s2idle is not implemented yet.
 
+## Indicator light
+
+Apply [`0010-ps5-led-sleep-indicator-and-brightness.patch`](0010-ps5-led-sleep-indicator-and-brightness.patch) and merge [`prospero-led.config`](prospero-led.config). The light shows steady orange while the console sleeps and returns to its previous state on resume. The preset animations do not run on PS5 Slim, so steady presets now scale with LED brightness and the `pattern` trigger pulses them. `init.ps5.rc` pulses blue while Android boots and switches to white once it has booted. Verified on PS5 Slim, including orange during a 15 s `pm_test=devices` run.
+
 ## Deviations from the 7.3 patch
 - amdgpu_dm_connector.c / amdgpu_dm_freesync.c do not exist in 6.18: hunks folded into amdgpu_dm.c
   (function names differ: get_output_color_space, fill_hdr_info_packet, get_freesync_config_for_crtc ...).
