@@ -10,11 +10,12 @@ Android 17 TV (`lineage_prospero-userdebug`) for the Sony PlayStation 5 Slim. Th
 
 ## Layout
 - `device/sony/prospero/` device tree (BoardConfig, init.ps5.rc, fstab, features, sepolicy, minigbm patch)
-- `vendor/sony/prospero/` generated makefiles only. The GPU firmware is not in this repo: copy
-  `amdgpu/cyan_skillfish2_*.bin` from linux-firmware to `<dir>/vendor/firmware/amdgpu/` and run
-  `./extract-files.py <dir>` from `device/sony/prospero/` (it finds `tools/extract-utils` relative to that directory).
+- `vendor/sony/prospero/` generated makefiles only. The GPU and VCN firmware are not in this repo:
+  run `./extract-files.py <linux-firmware>` from `device/sony/prospero/` with a linux-firmware
+  checkout whose `amdgpu/navi10_vcn.bin` is revision 9 (tags 20251125 to 20260622). The VCN firmware
+  is patched during extraction.
 - [`kernel/`](kernel/BACKPORT-NOTES.md) ACK `android17-6.18-lts` backport, baseline config, and HDMI audio patch and config fragment
-- `initramfs/` stage0 init that loop-mounts the Android images from the USB disk (needs a static busybox in `stage0/bin/`)
+- [`initramfs/`](initramfs/README.md) USB disk layout and the boot files the loader reads
 - [`scripts/`](scripts/README.md) explicit external-disk preflight, image update, boot switch, and offline vendor image tools
 - `qemu/` local test rig (needs `initcall_blacklist=mp1_init,ps5_fan_init`)
 - `mesa/` meson2hermetic configs and tools that generate Soong modules for RADV (`vulkan.radv`), see `mesa/README.md`
