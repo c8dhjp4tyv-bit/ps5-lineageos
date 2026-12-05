@@ -1,0 +1,75 @@
+The Salina xHCI has no event interrupt and is serviced by a delayed work.
+Stop it before the controller is halted and disabled for system sleep and
+restart it on resume.
+
+--- a/drivers/usb/host/xhci-pci.c
++++ b/drivers/usb/host/xhci-pci.c
+@@ -852,6 +852,13 @@
+ 	if (xhci->quirks & XHCI_DISABLE_SPARSE)
+ 		xhci_sparse_control_quirk(hcd);
+ 
++	/*
++	 * Salina has no event interrupt; its software poller must not touch
++	 * the controller once it is halted and its PCI device is disabled.
++	 */
++	if (xhci->quirks & XHCI_PS5_SALINA_PHY)
++		salina_stop_xhci_poller();
++
+ 	ret = xhci_suspend(xhci, do_wakeup);
+ 
+ 	/* synchronize irq when using MSI-X */
+@@ -860,6 +867,9 @@
+ 	if (ret && (xhci->quirks & XHCI_SSIC_PORT_UNUSED))
+ 		xhci_ssic_port_unused_quirk(hcd, false);
+ 
++	if (ret && (xhci->quirks & XHCI_PS5_SALINA_PHY))
++		salina_start_xhci_poller(xhci);
++
+ 	return ret;
+ }
+ 
+@@ -869,6 +879,7 @@
+ 	struct pci_dev *pdev = to_pci_dev(hcd->self.controller);
+ 	bool power_lost = msg.event == PM_EVENT_RESTORE;
+ 	bool is_auto_resume = msg.event == PM_EVENT_AUTO_RESUME;
++	int ret;
+ 
+ 	reset_control_reset(xhci->reset);
+ 
+@@ -899,7 +910,13 @@
+ 	if (xhci->quirks & XHCI_PME_STUCK_QUIRK)
+ 		xhci_pme_quirk(hcd);
+ 
+-	return xhci_resume(xhci, power_lost, is_auto_resume);
++	ret = xhci_resume(xhci, power_lost, is_auto_resume);
++
++	/* A reinitialised controller already restarted it in xhci_run(). */
++	if (!ret && (xhci->quirks & XHCI_PS5_SALINA_PHY))
++		salina_start_xhci_poller(xhci);
++
++	return ret;
+ }
+ 
+ static int xhci_pci_poweroff_late(struct usb_hcd *hcd, bool do_wakeup)
+--- a/drivers/usb/host/xhci-ps5.c
++++ b/drivers/usb/host/xhci-ps5.c
+@@ -449,15 +449,15 @@
+     if (!p->running || !xhci)
+         return;
+ 
+-    er = xhci->interrupters[0]->event_ring;
+-    if (!er)
+-        goto resched;
+-
+     if (!spin_trylock_irqsave(&xhci->lock, flags)) {
+         pr_debug("Salina poller: lock busy, rescheduling\n");
+         goto resched;
+     }
+ 
++    er = xhci->interrupters[0] ? xhci->interrupters[0]->event_ring : NULL;
++    if (!er)
++        goto unlock;
++
+     u32 status = readl(&xhci->op_regs->status);
+     if (status == ~(u32)0) {
+         xhci_hc_died(xhci);

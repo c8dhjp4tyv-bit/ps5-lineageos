@@ -6,7 +6,7 @@ Base: ACK `android17-6.18-lts` (`c22205f6c`), Linux 6.18.65. The exported patch 
 
 - PS5 Slim (firmware 13.60, AMD GPU `1002:13DB`): booted to LineageOS TV. amdgpu display output and ANGLE/RADV rendering, Salina Ethernet with DHCP/ADB, and wired DualSense (including pointer input) were tested.
 - Original PS5: untested. PS5 Pro: not supported by this build and untested.
-- Android Bluetooth, wireless DualSense input and Wi-Fi client mode were tested on PS5 Slim; Bluetooth audio, Wi-Fi hotspot, HDMI recovery, and suspend/resume remain unverified. The optional [VCN Codec2 build](../media/README.md) has been tested on PS5 Slim.
+- Android Bluetooth, wireless DualSense input and Wi-Fi client mode were tested on PS5 Slim; Bluetooth audio, Wi-Fi hotspot, HDMI recovery, and real suspend with wake-up remain unverified; the device suspend phase passes (see [suspend](#suspend)). The optional [VCN Codec2 build](../media/README.md) has been tested on PS5 Slim.
 
 ## HDMI audio
 
@@ -43,6 +43,17 @@ Verified on a PS5 Slim, firmware 13.60, with Ethernet also connected:
 - an 80 MB file moved over ADB-over-Wi-Fi in both directions with identical SHA-256, and a one-minute soak produced no driver errors, crashes or Bluetooth faults, with Bluetooth active.
 
 Not verified: throughput without Ethernet attached (the PS5's Ethernet link stayed up when the sharing host dropped it), 2.4 GHz association, WPA2, hotspot, Wi-Fi Direct and suspend. Bluetooth audio is separate and also unverified.
+
+## Suspend
+
+Apply [`0006`](0006-ps5-spcie-keep-bus-mastering-across-suspend.patch) to [`0009`](0009-wifi-mt7921-keep-host-ownership-in-suspend-on-PS5.patch) after `0005`. Each one fixes a failure seen with `pm_test=devices` (s2idle only) on PS5 Slim:
+
+- `0006`: without PM callbacks the PCI core cleared bus mastering on the Sony ICC function, so the fan's suspend and resume ICC calls timed out after 12 s each (`-110`).
+- `0007`: the Salina Ethernet MAC kept its DMA running and the southbridge reported `rx-axi` errors.
+- `0008`: the Salina xHCI's software event poller kept accessing the halted controller.
+- `0009`: handing the MT7921 to its firmware on suspend failed `HIF_CTRL` (about every second run) or, once the Bluetooth function was asleep, hung the console.
+
+With all four, 12 of 12 runs passed: six with every device suspended in order and the Bluetooth USB device removed (each such run had hung before) and six with the defaults. Waking from a real s2idle is not implemented yet.
 
 ## Deviations from the 7.3 patch
 - amdgpu_dm_connector.c / amdgpu_dm_freesync.c do not exist in 6.18: hunks folded into amdgpu_dm.c
