@@ -1,12 +1,19 @@
-# PS5 Android initramfs (stage0)
+# PS5 Android initrd
 
-Disk layout (USB disk, free space after the Ubuntu partitions):
-- sda3  ext4, LABEL=ps5android: images/{system,vendor,product,system_ext}.img, data/ (userdata)
+The loader boots `bzImage` and `initrd.img` from the first FAT partition of the USB disk with the
+command line in `cmdline.txt`. The initrd is the Android ramdisk plus the first stage fstab and the
+GPU firmware that the built-in amdgpu driver needs before `/vendor` is mounted; see `build-initrd.sh`.
 
-cmdline for bring-up:
-  root=/dev/ram0 rw console=tty0 androidboot.hardware=ps5 androidboot.selinux=permissive
-  androidboot.console=tty0 video=DP-1:1920x1080@60
+Disk layout (GPT partition names):
+- `boot`: FAT, loader files (`bzImage`, `initrd.img`, `cmdline.txt`, `vram.txt`)
+- `misc`: bootloader control block
+- `metadata`: formatted by Android
+- `super`: dynamic partitions `system`, `system_ext`, `product`, `vendor`
+- `userdata`: formatted by Android
 
-Keep `androidboot.hardware=ps5` for the `lineage_prospero` product. Stage0 sets up the loop devices, and Android first-stage init reads `fstab.ps5` from the ramdisk.
+Android finds these partitions through `/dev/block/by-name`. Pass the PARTUUID of the `boot`
+partition as `androidboot.boot_part_uuid`, so only the disk the console booted from is used even when
+another disk is connected:
 
-Keep Ubuntu on sda1/sda2 for rescue and reading logs.
+    root=/dev/ram0 rw rdinit=/init console=tty0 idle=halt preempt=full androidboot.hardware=ps5
+    androidboot.selinux=enforcing androidboot.boot_part_uuid=<PARTUUID of boot>

@@ -1,8 +1,13 @@
-# <src>             <mnt_point>  <type> <mnt_flags>      <fs_mgr_flags>
-# The PS5 stage0 attaches the images to these loop devices before Android's first stage init runs.
-/dev/block/loop0    /system      ext4   ro,barrier=1     wait,first_stage_mount
-/dev/block/loop1    /vendor      ext4   ro,barrier=1     wait,first_stage_mount
-/dev/block/loop2    /product     ext4   ro,barrier=1     wait,first_stage_mount
-/dev/block/loop3    /system_ext  ext4   ro,barrier=1     wait,first_stage_mount
-/dev/block/loop4    /metadata    ext4   noatime,nosuid,nodev,discard  wait,formattable,first_stage_mount
-/dev/block/sda3     /data        ext4   noatime,nosuid,nodev,barrier=1  wait
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# <src>                        <mnt_point>  <type> <mnt_flags and options>                <fs_mgr_flags>
+system                         /system      ext4   ro,barrier=1                           wait,logical,first_stage_mount
+system_ext                     /system_ext  ext4   ro,barrier=1                           wait,logical,first_stage_mount
+product                        /product     ext4   ro,barrier=1                           wait,logical,first_stage_mount
+vendor                         /vendor      ext4   ro,barrier=1                           wait,logical,first_stage_mount
+/dev/block/by-name/metadata    /metadata    ext4   noatime,nosuid,nodev,discard           wait,check,formattable,first_stage_mount
+/dev/block/by-name/userdata    /data        ext4   noatime,nosuid,nodev,barrier=1         wait,check,formattable
+/dev/block/by-name/misc        /misc        emmc   defaults                               defaults
