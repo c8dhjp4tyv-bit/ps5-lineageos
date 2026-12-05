@@ -20,10 +20,10 @@ Android 17 TV (`lineage_prospero-userdebug`) for the Sony PlayStation 5 Slim. Th
 - `mesa/` meson2hermetic configs and tools that generate Soong modules for RADV (`vulkan.radv`), see `mesa/README.md`
 
 ## Working on hardware
-Boot to the TV launcher, GPU rendering via ANGLE and RADV, Ethernet with DHCP, ADB over TCP, wired DualSense input (including the touchpad as a mouse), and HDMI stereo audio. [Bluetooth and wireless DualSense input](kernel/BACKPORT-NOTES.md#bluetooth-bring-up) and [Wi-Fi client mode](kernel/BACKPORT-NOTES.md#wi-fi-bring-up) (WPA3, 5 GHz) work on the PS5 Slim test build. The optional [VCN Codec2 build](media/README.md) was verified on PS5 Slim: Brave automatically selected the hardware decoder and displayed a 1080p H.264 clip.
+Boot to the TV launcher in SELinux enforcing mode, GPU rendering via ANGLE and RADV, Ethernet with DHCP, wired DualSense input (including the touchpad as a mouse), and HDMI stereo audio. [Bluetooth and wireless DualSense input](kernel/BACKPORT-NOTES.md#bluetooth-bring-up) and [Wi-Fi client mode](kernel/BACKPORT-NOTES.md#wi-fi-bring-up) (WPA3, 5 GHz) work on the PS5 Slim test build. The optional [VCN Codec2 build](media/README.md) was verified on PS5 Slim: Brave automatically selected the hardware decoder and displayed a 1080p H.264 clip. [Suspend](kernel/BACKPORT-NOTES.md#suspend) to idle with power button wake-up, the [indicator light](kernel/BACKPORT-NOTES.md#indicator-light) and monitor refresh rates up to 144 Hz also work.
 
 ## Not done or not yet verified
-HDMI audio hotplug, multichannel audio and passthrough, Wi-Fi hotspot and Wi-Fi Direct, Bluetooth audio, real suspend, SELinux enforcing, FBE, recovery/OTA, firmware/model checks, 4K hardware decoding, other hardware video codecs, and DRM playback.
+HDMI audio hotplug, multichannel audio and passthrough, Wi-Fi hotspot and Wi-Fi Direct, Bluetooth audio, FBE, recovery/OTA, firmware/model checks, 4K hardware decoding, other hardware video codecs, and DRM playback.
 
 ## Build
 In the Lineage 24 tree, run `breakfast prospero userdebug` and `m droid`. Use the default `out/`; images land in `out/target/product/prospero/`.

@@ -33,4 +33,4 @@ The [RADV and minigbm patches](../mesa/experiments/README.md) import the allocat
 2. Apply the linked Mesa and minigbm patches and build their Prospero targets. For a full image that includes the decoder, add `android.hardware.media.c2-prospero-test-service` to the Prospero product's `PRODUCT_PACKAGES`. Without this optional package the product still uses the Android software decoder.
 3. Rebuild both `vendor` and `system_ext`; updating `vendor` alone will not install the memfd init rule.
 
-Secure/DRM playback, 4K hardware decoding, other hardware codecs and SELinux enforcing were not verified.
+Secure/DRM playback, 4K hardware decoding and other hardware codecs were not verified.

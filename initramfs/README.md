@@ -5,7 +5,7 @@ Disk layout (USB disk, free space after the Ubuntu partitions):
 
 cmdline for bring-up:
   root=/dev/ram0 rw console=tty0 androidboot.hardware=ps5 androidboot.selinux=permissive
-  androidboot.console=tty0 video=DP-1:1920x1080@60 mitigations=off
+  androidboot.console=tty0 video=DP-1:1920x1080@60
 
 Keep `androidboot.hardware=ps5` for the `lineage_prospero` product. Stage0 sets up the loop devices, and Android first-stage init reads `fstab.ps5` from the ramdisk.
 
