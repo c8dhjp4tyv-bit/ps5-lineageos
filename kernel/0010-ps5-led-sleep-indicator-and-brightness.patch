@@ -1,14 +1,19 @@
 Show the console's steady orange while asleep and restore the indicator on
-resume, instead of letting every preset LED turn the light off and on in
-turn. Scale steady presets by brightness so the pattern trigger can pulse them.
+resume. Requests made while asleep, such as by the pattern trigger, are applied
+on resume, and only the preset that set the light can turn it off. Scale steady
+presets by brightness so the pattern trigger can pulse them.
 
 --- a/drivers/ps5/led/core.c
 +++ b/drivers/ps5/led/core.c
-@@ -24,6 +24,32 @@
+@@ -24,6 +24,36 @@
  
  static DEFINE_MUTEX(ps5_led_lock);
  static const u8 *ps5_led_current;
 +static u8 ps5_led_level;
++/* The preset that set the light; only it can turn the light off. */
++static struct ps5_led_node *ps5_led_owner;
++/* System sleep shows the sleep indicator; requests are applied on resume. */
++static bool ps5_led_asleep;
 +/* The payload last sent, restored on resume. */
 +static u8 ps5_led_buf[128];
 +static size_t ps5_led_len;
@@ -37,7 +42,7 @@ turn. Scale steady presets by brightness so the pattern trigger can pulse them.
  
  static int ps5_led_brightness_set(struct led_classdev *cdev,
  				   enum led_brightness value)
-@@ -32,25 +58,37 @@
+@@ -32,25 +62,47 @@
  		container_of(cdev, struct ps5_led_node, cdev);
  	const u8 *data = (value == LED_OFF) ? ps5_led_off_payload : node->payload;
  	size_t    size = (value == LED_OFF) ? sizeof(ps5_led_off_payload) : node->size;
@@ -52,16 +57,19 @@ turn. Scale steady presets by brightness so the pattern trigger can pulse them.
  	mutex_lock(&ps5_led_lock);
  
 -	if (ps5_led_current == data) {
-+	if (ps5_led_current == data && ps5_led_level == value) {
++	/* Each preset is its own LED device; turning one off leaves the others. */
++	if (value == LED_OFF && node != ps5_led_owner) {
  		mutex_unlock(&ps5_led_lock);
  		return 0;
  	}
  
 -	if (value != LED_OFF)
-+	/* A new preset starts from all channels off; a new level does not. */
-+	if (ps5_led_current != data && value != LED_OFF)
- 		icc_indicator_set_led(ps5_led_off_payload,
- 				      sizeof(ps5_led_off_payload));
+-		icc_indicator_set_led(ps5_led_off_payload,
+-				      sizeof(ps5_led_off_payload));
++	if (ps5_led_current == data && ps5_led_level == value) {
++		mutex_unlock(&ps5_led_lock);
++		return 0;
++	}
  
 -	ret = icc_indicator_set_led(data, size);
 -	if (!ret)
@@ -69,17 +77,26 @@ turn. Scale steady presets by brightness so the pattern trigger can pulse them.
 +	if (value != LED_OFF && value != LED_FULL)
 +		ps5_led_scale(buf, size, value);
 +
-+	ret = icc_indicator_set_led(buf, size);
++	if (ps5_led_asleep) {
++		ret = 0;
++	} else {
++		/* A new preset starts from all channels off; a new level does not. */
++		if (ps5_led_current != data && value != LED_OFF)
++			icc_indicator_set_led(ps5_led_off_payload,
++					      sizeof(ps5_led_off_payload));
++		ret = icc_indicator_set_led(buf, size);
++	}
 +	if (!ret) {
  		ps5_led_current = data;
 +		ps5_led_level = value;
++		ps5_led_owner = value == LED_OFF ? NULL : node;
 +		memcpy(ps5_led_buf, buf, size);
 +		ps5_led_len = size;
 +	}
  
  	mutex_unlock(&ps5_led_lock);
  	return ret;
-@@ -103,7 +141,6 @@
+@@ -103,7 +155,6 @@
  		node->cdev.name            = name;
  		node->cdev.max_brightness  = 255;
  		node->cdev.brightness_set_blocking = ps5_led_brightness_set;
@@ -87,7 +104,7 @@ turn. Scale steady presets by brightness so the pattern trigger can pulse them.
  
  		ret = devm_led_classdev_register(&pdev->dev, &node->cdev);
  		if (ret)
-@@ -113,10 +150,59 @@
+@@ -113,10 +164,61 @@
  	return 0;
  }
  
@@ -109,6 +126,7 @@ turn. Scale steady presets by brightness so the pattern trigger can pulse them.
 +	int ret = 0;
 +
 +	mutex_lock(&ps5_led_lock);
++	ps5_led_asleep = true;
 +	for (i = 0; i < ps5_num_presets; i++)
 +		if (!strcmp(ps5_presets[i].name, "orange_dim"))
 +			ret = ps5_led_apply(ps5_presets[i].data,
@@ -125,6 +143,7 @@ turn. Scale steady presets by brightness so the pattern trigger can pulse them.
 +	int ret;
 +
 +	mutex_lock(&ps5_led_lock);
++	ps5_led_asleep = false;
 +	if (ps5_led_len)
 +		ret = ps5_led_apply(ps5_led_buf, ps5_led_len);
 +	else
