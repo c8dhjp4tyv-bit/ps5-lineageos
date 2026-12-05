@@ -14,3 +14,18 @@ cc_library_static {
     shared_libs: ["libcodec2_soft_common"],
     cflags: ["-Wall", "-Wextra", "-Werror"],
 }
+
+cc_library_shared {
+    name: "libprospero_avc",
+    vendor: true,
+    compile_multilib: "64",
+    srcs: ["prospero_avc.c"],
+    export_include_dirs: ["."],
+    header_libs: ["vulkan_headers"],
+    shared_libs: [
+        "libavcodec",
+        "libavutil",
+        "libvulkan",
+    ],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+}

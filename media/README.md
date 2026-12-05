@@ -25,11 +25,11 @@ The [RADV and minigbm patches](../mesa/experiments/README.md) import the allocat
 
 ### Build the libraries from source
 
-`build-ffmpeg.sh <android-tree> <work-dir>` downloads the pinned FFmpeg 8.0.1 tarball, checks its SHA-256 and the upstream signature, and builds `libavcodec`, `libavformat` and `libavutil` (LGPL, H.264 and Vulkan hardware decoding only) with the clang and NDK sysroot of the tree, then builds `libprospero_avc.so` and the `vcn_decode_check` tool. The exported symbols and dependencies of the libraries match the ones used for the console tests. Copy the three libraries and `libprospero_avc.so` to `service/test-libs/` for the steps below. The tree must have built the NDK sysroot (`m ndk`) and the Bionic start files first.
+`libprospero_avc` is built from `prospero_avc.c` and links `libavcodec` and `libavutil` from LineageOS `external/ffmpeg`, which builds the Vulkan decoders for x86_64. The tested binaries above used FFmpeg 8.0.1; the `external/ffmpeg` 9.0.2 build has not yet been run on the console.
 
 ### Build the optional service
 
-1. Stage this directory as `external/prospero-codec2` in the LineageOS tree. Place Android x86_64 builds of `libavutil.so`, `libavcodec.so`, and `libprospero_avc.so` in `service/test-libs/`. They are not in this repository.
+1. Stage this directory as `external/prospero-codec2` in the LineageOS tree, next to `external/ffmpeg`.
 2. Apply the linked Mesa and minigbm patches and build their Prospero targets. For a full image that includes the decoder, add `android.hardware.media.c2-prospero-test-service` to the Prospero product's `PRODUCT_PACKAGES`. Without this optional package the product still uses the Android software decoder.
 3. Rebuild both `vendor` and `system_ext`; updating `vendor` alone will not install the memfd init rule.
 

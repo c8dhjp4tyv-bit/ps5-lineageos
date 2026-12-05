@@ -1,37 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Test-only: prebuilt inputs are generated locally from the FFmpeg source,
-// verified on Android, and never stored in this repository.
-cc_prebuilt_library_shared {
-    name: "libprospero_ffmpeg_avutil_test",
-    stem: "libavutil",
-    vendor: true,
-    compile_multilib: "64",
-    srcs: ["test-libs/libavutil.so"],
-    shared_libs: ["libm", "libdl"],
-    strip: { none: true },
-}
-
-cc_prebuilt_library_shared {
-    name: "libprospero_ffmpeg_avcodec_test",
-    stem: "libavcodec",
-    vendor: true,
-    compile_multilib: "64",
-    srcs: ["test-libs/libavcodec.so"],
-    shared_libs: ["libprospero_ffmpeg_avutil_test"],
-    strip: { none: true },
-}
-
-cc_prebuilt_library_shared {
-    name: "libprospero_avc_test",
-    stem: "libprospero_avc",
-    vendor: true,
-    compile_multilib: "64",
-    srcs: ["test-libs/libprospero_avc.so"],
-    shared_libs: ["libprospero_ffmpeg_avcodec_test", "libprospero_ffmpeg_avutil_test", "libvulkan", "libdl"],
-    strip: { none: true },
-}
-
 prebuilt_etc {
     name: "prospero_media_codecs_c2_test",
     vendor: true,
@@ -62,7 +30,7 @@ cc_binary {
         "libbase",
         "libbinder_ndk",
         "libcodec2_soft_common",
-        "libprospero_avc_test",
+        "libprospero_avc",
     ],
     required: ["android.hardware.media.c2-default-seccomp_policy", "prospero_media_codecs_c2_test", "prospero_c2_extended_seccomp_policy"],
     init_rc: ["android.hardware.media.c2-prospero-test-service.rc"],
