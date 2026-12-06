@@ -18,9 +18,9 @@ The fragment builds the HDA controller and HDMI codecs into the kernel. The kern
 
 ## Bluetooth bring-up
 
-The PS5 Slim's `0e8d:3603` MediaTek controller enumerates on USB. The original Android kernel config builds `btusb` and `rfkill` as modules, which the PS5 Android boot does not load. Merge [`prospero-bluetooth.config`](prospero-bluetooth.config) after the HDMI fragment for a kernel test and confirm `CONFIG_BT_MTK=y` after `olddefconfig`.
+The PS5 Slim's `0e8d:3603` MediaTek controller enumerates on USB. [`prospero-bluetooth.config`](prospero-bluetooth.config) builds Bluetooth, rfkill and UHID in and `btusb` as a module. The device loads `btusb` from `/vendor/lib/modules` at `early-boot`, and the driver reads `mediatek/BT_RAM_CODE_MT7961_1_2_hdr.bin` from `/vendor/firmware`.
 
-Make `mediatek/BT_RAM_CODE_MT7961_1_2_hdr.bin` and `mediatek/BT_RAM_CODE_MT7961_1a_2_hdr.bin` from linux-firmware available when the built-in driver first probes. For a test build, append both names to `CONFIG_EXTRA_FIRMWARE` without dropping `amdgpu/ps5_vcn.bin`, and point `CONFIG_EXTRA_FIRMWARE_DIR` to a local directory with all three files. Do not add firmware blobs to this repository.
+A built-in `btusb` is not reliable: init frees the ramdisk when it switches root to `/system`, so a probe that comes after that cannot find firmware placed in the initrd. On a slower disk the probe lost this race and the firmware load failed with `-2`.
 
 The first test boot loaded the MT7961 firmware but bound both interface 0 and interface 3 of the same USB device. The second instance, `hci1`, timed out on HCI Reset. Apply [`0003-Bluetooth-btusb-resolve-quirks-before-checking-interface.patch`](0003-Bluetooth-btusb-resolve-quirks-before-checking-interface.patch): the probe now resolves USB device quirks before checking `BTUSB_IFNUM_0`, which is already set for this MediaTek device by the PS5 backport.
 
