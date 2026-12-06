@@ -21,7 +21,7 @@ Verified on PS5 Slim on the earlier YV12 build: 1080p H.264 selected the Prosper
 
 The NV12 build also passed a GPU-backed Surface test on a physical PS5 Slim: Brave automatically selected `c2.prospero.avc.decoder` for a local 1920×1080 H.264 clip and displayed it. At the capture point Brave reported 1,589 frames presented and zero dropped in looped playback.
 
-The [RADV and minigbm patches](../mesa/experiments/README.md) import the allocator's actual DRM format and plane layout. The device's `system_ext` init rule enables sealed memfd for Codec2 FMQ before zygote starts: the Prospero kernel has no ashmem device, and older target SDK applications otherwise try to use it. The service extends the stock Codec2 seccomp policy with the calls needed by the Vulkan path.
+The [RADV and minigbm patches](../mesa/experiments/README.md) import the allocator's actual DRM format and plane layout. The service extends the stock Codec2 seccomp policy with the calls needed by the Vulkan path.
 
 ### Build the libraries from source
 
@@ -31,6 +31,6 @@ The [RADV and minigbm patches](../mesa/experiments/README.md) import the allocat
 
 1. Stage this directory as `external/prospero-codec2` in the LineageOS tree, next to `external/ffmpeg`.
 2. Apply the linked Mesa and minigbm patches and build their Prospero targets. For a full image that includes the decoder, add `android.hardware.media.c2-prospero-test-service` to the Prospero product's `PRODUCT_PACKAGES`. Without this optional package the product still uses the Android software decoder.
-3. Rebuild both `vendor` and `system_ext`; updating `vendor` alone will not install the memfd init rule.
+3. Rebuild `vendor`.
 
 Secure/DRM playback, 4K hardware decoding and other hardware codecs were not verified.
