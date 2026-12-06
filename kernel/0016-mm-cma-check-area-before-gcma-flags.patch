@@ -1,0 +1,37 @@
+From d8f730600f5f92e892ba0e06b4c5bb17264fcc73 Mon Sep 17 00:00:00 2001
+From: Umut <237324081+c8dhjp4tyv-bit@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 23:58:40 +0300
+Subject: [PATCH] mm: cma: Check the area before GCMA flags
+
+Return early when no CMA area exists before reading gcma. This lets kexec fall back to normal memory placement.
+---
+ mm/cma.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/mm/cma.c b/mm/cma.c
+index c40cf7a4f..01b957ca7 100644
+--- a/mm/cma.c
++++ b/mm/cma.c
+@@ -935,6 +935,9 @@ struct page *__cma_alloc(struct cma *cma, unsigned long count,
+ 	bool bypass = false;
+ 	u64 stime = 0;
+ 
++	if (!cma || !cma->count)
++		return page;
++
+ 	/*
+ 	 * GCMA allows GFP_ATOMIC, while CMA can only do GFP_KERNEL.
+ 	 * Both support optional flags NOWARN|NORETRY
+@@ -944,9 +947,6 @@ struct page *__cma_alloc(struct cma *cma, unsigned long count,
+ 		(gfp & ~(gfp_allowed | __GFP_NOWARN | __GFP_NORETRY)) != 0))
+ 		return page;
+ 
+-	if (!cma || !cma->count)
+-		return page;
+-
+ 	trace_android_vh_cma_alloc_bypass(cma, count, align, gfp,
+ 				&page, &bypass);
+ 	if (bypass)
+-- 
+2.56.1
+
