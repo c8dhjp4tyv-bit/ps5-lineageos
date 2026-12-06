@@ -1,7 +1,7 @@
-From 2125f741d19bbde2ee341d200c4ca7fded9abcf2 Mon Sep 17 00:00:00 2001
+From 69a6301e27135fb02e796f0f60a3e78c2759a1f2 Mon Sep 17 00:00:00 2001
 From: Umut <237324081+c8dhjp4tyv-bit@users.noreply.github.com>
 Date: Sun, 6 Dec 2026 13:44:43 +0300
-Subject: [PATCH] drm/amdgpu: gfx10: Drop the PS5 harvested-CU unlock
+Subject: [PATCH 15/15] drm/amdgpu: gfx10: Drop the PS5 harvested-CU unlock
 
 Enabling compute units the console fuses off is an experiment, not
 platform support. It was already off by default.

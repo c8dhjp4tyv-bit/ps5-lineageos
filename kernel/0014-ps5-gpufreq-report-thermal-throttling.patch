@@ -1,7 +1,7 @@
-From f8fbe5d46ed15475da6f8dfa3a37ed083a25c066 Mon Sep 17 00:00:00 2001
+From 13116f3c02766b03353d6bb8c4cdd55890f4c548 Mon Sep 17 00:00:00 2001
 From: Umut <237324081+c8dhjp4tyv-bit@users.noreply.github.com>
 Date: Sun, 6 Dec 2026 12:52:31 +0300
-Subject: [PATCH 15/15] ps5: gpufreq: Report thermal throttling
+Subject: [PATCH 14/15] ps5: gpufreq: Report thermal throttling
 
 Show whether the thermal limit is holding the GPU clock below its
 maximum, so the thermal HAL can report mitigation rather than guess it
