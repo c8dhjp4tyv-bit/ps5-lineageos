@@ -1,4 +1,0 @@
-service vendor.thermal-prospero /vendor/bin/hw/android.hardware.thermal-service.prospero
-    class hal
-    user system
-    group system

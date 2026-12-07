@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    SPDX-FileCopyrightText: The LineageOS Project
+    SPDX-License-Identifier: Apache-2.0
+-->
+<manifest>
+    <remote name="ps5" fetch="https://github.com/c8dhjp4tyv-bit" />
+
+    <project path="device/sony/prospero" name="android_device_sony_prospero" remote="ps5" revision="lineage-24.0" />
+    <project path="kernel/sony/prospero" name="android_kernel_sony_prospero" remote="ps5" revision="lineage-24.0" />
+    <project path="vendor/sony/prospero" name="proprietary_vendor_sony_prospero" remote="ps5" revision="lineage-24.0" />
+
+    <remove-project name="LineageOS/android_external_ffmpeg" />
+    <project path="external/ffmpeg" name="android_external_ffmpeg" remote="ps5" revision="lineage-24.0" />
+
+    <remove-project name="platform/external/mesa3d" />
+    <project path="external/mesa3d" name="android_external_mesa3d" remote="ps5" revision="lineage-24.0" />
+</manifest>

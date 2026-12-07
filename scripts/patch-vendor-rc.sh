@@ -5,7 +5,7 @@ set -Eeuo pipefail
 img=$(realpath -e -- "$1")
 [[ $(blkid -p -s TYPE -o value -- "$img") == ext4 ]] || { printf 'Expected a raw ext4 image.\n' >&2; exit 1; }
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-dev=$repo/device/sony/prospero
+dev=${PS5_DEVICE_TREE:-$repo/../android_device_sony_prospero}
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 # Stage beside the target so the final exchange cannot cross filesystems.

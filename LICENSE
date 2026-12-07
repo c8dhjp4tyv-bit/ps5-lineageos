@@ -5,13 +5,13 @@ This repository contains components under different licenses. This file
 records existing license notices; it is not a repository-wide license grant.
 
 - Linux kernel material retains the licenses and copyright notices of the
-  underlying files, including GPL-2.0-only and MIT. See kernel/UPSTREAM.md and
+  underlying files, including GPL-2.0-only and MIT. See docs/kernel/UPSTREAM.md and
   LICENSES/ for the upstream sources and license texts.
-- The RADV patch modifies MIT-licensed Mesa files. The patch retains the
-  existing copyright and license notices; see mesa/README.md for the base.
+- The Mesa tools generate files for MIT-licensed Mesa; the Mesa changes
+  themselves live in the android_external_mesa3d repository.
 - Files explicitly marked Apache-2.0 are covered by that license.
-- For project-original files without an explicit license notice, this notice
-  grants no redistribution rights. Do not assume the license of a neighboring
-  component applies to those files.
+- Project-original files (scripts, documentation, tools, the manifest and the
+  media sources) are licensed under Apache-2.0 unless a file says otherwise.
+  See LICENSES/Apache-2.0.txt.
 
 Firmware and ADB keys are not included in this repository.
