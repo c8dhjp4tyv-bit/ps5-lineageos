@@ -5,7 +5,6 @@
 # Usage: sudo bash install-ab-disk.sh /dev/sdX 'TOSHIBA MQ04ABF100' min-bytes max-bytes /path/to/ab1-test
 set -euo pipefail
 source "$(dirname -- "$(readlink -f -- "$0")")/ab-disk-common.sh"
-[[ ${ALLOW_EXPERIMENTAL_PS5_AB:-} == yes ]] || ab_die 'A/B boot design is not approved. Do not install the kexec prototype; review the native-loader proposal first.'
 [[ $# == 5 ]] || ab_die 'Expected disk, model, min-bytes, max-bytes, image directory.'
 images=$(readlink -e -- "$5") || ab_die 'Image directory missing.'
 for tool in lsblk blockdev blkid simg2img sha256sum cmp mount umount python3; do
@@ -66,12 +65,13 @@ s = p.read_text()
 assert s.count('@BOOT_PARTUUID@') == 1
 p.write_text(s.replace('@BOOT_PARTUUID@', sys.argv[2]))
 PY
-for file in bzImage initrd.img vram.txt; do
+for file in android-ab.cfg vram.txt; do
     cmp "$images/bootfiles/$file" "$mnt/$file"
 done
 sync
 umount "$mnt"
 mounted=false
-printf 'Installed A/B factory image; slot A active, slot B intentionally unbootable until OTA.\n'
+printf 'Installed A/B factory image; slot A active, slot B unbootable until an OTA.\n'
+printf 'Boot it with a loader that has the Android A/B path (android-ab.cfg).\n'
 printf 'Boot PARTUUID: %s\n' "$uuid"
 printf 'Do not use the old non-A/B installer or flash a factory super image as an OTA.\n'

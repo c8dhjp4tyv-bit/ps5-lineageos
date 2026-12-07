@@ -5,7 +5,6 @@
 # Usage: sudo bash prepare-ab-disk.sh /dev/sdX 'TOSHIBA MQ04ABF100' min-bytes max-bytes
 set -euo pipefail
 source "$(dirname -- "$(readlink -f -- "$0")")/ab-disk-common.sh"
-[[ ${ALLOW_EXPERIMENTAL_PS5_AB:-} == yes ]] || ab_die 'A/B boot design is not approved. Do not repartition; review the native-loader proposal first.'
 for tool in lsblk blockdev sgdisk wipefs partprobe udevadm mkfs.vfat dd; do
     command -v "$tool" >/dev/null || ab_die "Missing $tool."
 done

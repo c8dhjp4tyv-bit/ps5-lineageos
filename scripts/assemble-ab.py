@@ -1,32 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
-"""Assemble A/B bootstrap files without mounting or modifying any device."""
+"""Assemble A/B install files without mounting or modifying any device."""
 import argparse
-import gzip
 import hashlib
 import shutil
-import stat
 import struct
 import zlib
 from pathlib import Path
 
 
-def newc(entries):
-    archive = bytearray()
-    for ino, (name, mode, data) in enumerate(entries + [("TRAILER!!!", 0, b"")], 1):
-        encoded = name.encode() + b"\0"
-        fields = (ino, mode, 0, 0, 1, 0, len(data), 0, 0, 0, 0, len(encoded), 0)
-        archive += b"070701" + b"".join(f"{v:08x}".encode() for v in fields)
-        archive += encoded
-        archive += b"\0" * (-len(archive) % 4)
-        archive += data
-        archive += b"\0" * (-len(archive) % 4)
-    archive += b"\0" * (-len(archive) % 512)
-    return bytes(archive)
-
-
 def metadata():
+    # bootloader_control: slot A active (priority 15, 7 tries), B unbootable.
     data = bytearray(32)
     data[:4] = b"_a\0\0"
     data[4:8] = b"BCAB"
@@ -39,7 +24,6 @@ def metadata():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--product-out", type=Path, required=True)
-    parser.add_argument("--dispatcher", type=Path, required=True)
     parser.add_argument("--reference-bootfiles", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -54,7 +38,7 @@ def main():
     args.output.mkdir(parents=True)
     target = args.output / "bootfiles"
     target.mkdir()
-    shutil.copy2(product / "kernel", target / "bzImage")
+    (target / "android-ab.cfg").write_bytes(b"")
     shutil.copy2(ref / "vram.txt", target / "vram.txt")
     if (ref / "lib").is_dir():
         shutil.copytree(ref / "lib", target / "lib")
@@ -63,21 +47,6 @@ def main():
     cmdline = [x for x in cmdline if not x.startswith(("androidboot.slot_suffix=", "androidboot.boot_part_uuid="))]
     cmdline.append("androidboot.boot_part_uuid=@BOOT_PARTUUID@")
     (target / "cmdline.txt").write_text(" ".join(cmdline) + "\n")
-    entries = [("init", stat.S_IFREG | 0o755, args.dispatcher.read_bytes())]
-    for name in ("dev", "proc", "sys"):
-        entries.append((name, stat.S_IFDIR | 0o755, b""))
-    firmware = product / "ramdisk/lib/firmware"
-    if not firmware.is_dir():
-        parser.error("ramdisk firmware directory is missing")
-    for name in ("lib", "lib/firmware"):
-        entries.append((name, stat.S_IFDIR | 0o755, b""))
-    for f in sorted(firmware.rglob("*")):
-        name = "lib/firmware/" + str(f.relative_to(firmware))
-        if f.is_symlink():
-            parser.error(f"unexpected firmware symlink: {f}")
-        entries.append((name, (stat.S_IFDIR | 0o755) if f.is_dir() else (stat.S_IFREG | 0o644), b"" if f.is_dir() else f.read_bytes()))
-    (target / "initrd.img").write_bytes(gzip.compress(newc(entries), mtime=0))
-    shutil.copy2(args.dispatcher, args.output / "prospero_boot_dispatcher")
     shutil.copy2(product / "boot.img", args.output / "boot.img")
     shutil.copy2(product / "super.img", args.output / "super.img")
     (args.output / "boot-control.bin").write_bytes(metadata())
