@@ -12,7 +12,7 @@ ab_disk() {
     [[ $min =~ ^[0-9]+$ && $max =~ ^[0-9]+$ ]] || ab_die 'Invalid size bounds.'
     [[ -b $dev && $(lsblk -dnro TYPE "$dev") == disk ]] || ab_die 'Not a whole disk.'
     [[ $(lsblk -dnro TRAN "$dev") == usb ]] || ab_die 'Not a USB disk.'
-    model=$(lsblk -dnro MODEL "$dev" | xargs)
+    model=$(lsblk -dno MODEL "$dev" | xargs)
     [[ $model == "$expected" ]] || ab_die "Model '$model' is not '$expected'."
     size=$(blockdev --getsize64 "$dev")
     (( size >= min && size <= max )) || ab_die "Size $size outside $min..$max."
