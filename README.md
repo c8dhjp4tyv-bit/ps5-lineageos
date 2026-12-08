@@ -48,16 +48,33 @@ run again).
 
 ## Build
 
+Copy `manifests/prospero.xml` into `.repo/local_manifests/` in a LineageOS
+24 checkout. Run the following from the root of that checkout:
+
 ```sh
-cp manifests/prospero.xml <lineage>/.repo/local_manifests/
 repo sync
-cd device/sony/prospero && ./extract-files.py <linux-firmware> && cd -
-breakfast prospero userdebug
-m && m superimage && m otapackage
+patches="$PWD/device/sony/prospero/patches"
+git -C frameworks/base apply "$patches/frameworks-base-usb-alsa-jack-names.patch"
+git -C frameworks/native apply "$patches/frameworks-native-sensor-only-devices.patch"
+git -C hardware/interfaces apply "$patches/hardware-interfaces-audio-hdmi.patch"
+git -C external/drm_hwcomposer apply "$patches/drm-hwcomposer-boot-display-config.patch"
+git -C external/minigbm apply "$patches/minigbm-ps5-linear.patch" "$patches/minigbm-ps5-radv-metadata.patch"
+(cd device/sony/prospero && ./extract-files.py /path/to/linux-firmware)
 ```
 
-`extract-files.py` creates the patched VCN firmware, which cannot be
-redistributed. The patches in `device/sony/prospero/patches` still have to be
-applied to their projects.
+`extract-files.py` generates the patched VCN firmware locally. Use a
+linux-firmware checkout with `navi10_vcn.bin` revision 9.
+
+```sh
+source build/envsetup.sh
+lunch lineage_prospero-cp2a-userdebug
+m && m superimage otapackage
+```
+
+The default output is `out/target/product/prospero`. To isolate a clean
+build from other products in the same checkout, set
+`OUT_DIR=out/target/prospero-manifest` before sourcing `build/envsetup.sh`.
+This keeps the path relative for Soong and lets LineageOS pass an absolute
+output path to the kernel build.
 
 See [LICENSE](LICENSE) and [kernel provenance](docs/kernel/UPSTREAM.md).
