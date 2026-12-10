@@ -56,9 +56,10 @@ repo sync
 patches="$PWD/device/sony/prospero/patches"
 git -C frameworks/base apply "$patches/frameworks-base-usb-alsa-jack-names.patch"
 git -C frameworks/native apply "$patches/frameworks-native-sensor-only-devices.patch"
-git -C hardware/interfaces apply "$patches/hardware-interfaces-audio-hdmi.patch"
+git -C hardware/interfaces apply "$patches/hardware-interfaces-audio-hdmi.patch" "$patches/hardware-interfaces-audio-bus-stub.patch"
 git -C external/drm_hwcomposer apply "$patches/drm-hwcomposer-boot-display-config.patch"
 git -C external/minigbm apply "$patches/minigbm-amdgpu-dumb.patch"
+git -C system/update_engine apply "$patches/update-engine-prefs-hard-links.patch"
 (cd device/sony/prospero && ./extract-files.py /path/to/linux-firmware)
 ```
 
