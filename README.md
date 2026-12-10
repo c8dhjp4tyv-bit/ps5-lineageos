@@ -60,6 +60,7 @@ git -C hardware/interfaces apply "$patches/hardware-interfaces-audio-hdmi.patch"
 git -C external/drm_hwcomposer apply "$patches/drm-hwcomposer-boot-display-config.patch"
 git -C external/minigbm apply "$patches/minigbm-amdgpu-dumb.patch"
 git -C system/update_engine apply "$patches/update-engine-prefs-hard-links.patch"
+git -C system/sepolicy apply "$patches/system-sepolicy-update-engine-link.patch"
 (cd device/sony/prospero && ./extract-files.py /path/to/linux-firmware)
 ```
 
