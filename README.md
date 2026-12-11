@@ -61,6 +61,7 @@ git -C external/drm_hwcomposer apply "$patches/drm-hwcomposer-boot-display-confi
 git -C external/minigbm apply "$patches/minigbm-amdgpu-dumb.patch"
 git -C system/update_engine apply "$patches/update-engine-prefs-hard-links.patch"
 git -C system/sepolicy apply "$patches/system-sepolicy-update-engine-link.patch"
+git -C system/vold apply "$patches/system-vold-prospero-boot-disk.patch"
 (cd device/sony/prospero && ./extract-files.py /path/to/linux-firmware)
 ```
 
